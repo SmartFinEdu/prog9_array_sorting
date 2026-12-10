@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тема 2 • Алгоритми впорядкування масивів / списків (9 клас)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Чітке згладжування шрифтів для максимальної якості відображення */
+        html {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .border-3 {
+            border-width: 3px;
+        }
+
+        /* Фіксовані в px розміри верхньої та нижньої панелей, щоб динамічний масштаб слайда не змінював їх */
+        #app-header {
+            padding: 8px 20px;
+            gap: 8px;
+            font-size: 16px;
+        }
+        #app-header .hdr-logo { width: 40px; height: 40px; border-radius: 10px; }
+        #app-header .hdr-logo svg { width: 30px; height: 30px; }
+        #app-header .hdr-title { font-size: 20px; line-height: 1.2; }
+        #app-header .hdr-student { font-size: 13px; }
+        #app-header .hdr-pill { font-size: 14px; padding: 4px 12px; border-radius: 10px; }
+        #app-header .hdr-ctrl { font-size: 14px; padding: 4px 8px; border-radius: 8px; }
+        #app-header .hdr-progress { height: 7px; margin-top: 2px; }
+
+        /* Сцена слайда з фіксованими полями для максимального корисного простору */
+        #slide-viewport {
+            padding: 12px 24px;
+            overflow: hidden;
+        }
+
+        #lesson-footer {
+            padding: 10px 24px;
+            gap: 12px;
+            font-size: 16px;
+        }
+        #footer-hint {
+            font-size: 16px;
+        }
+        #next-btn {
+            font-size: 20px;
+            padding: 10px 30px;
+            border-radius: 14px;
+            gap: 10px;
+        }
+
+        @media (max-width: 640px) {
+            #app-header { padding: 6px 12px; }
+            #app-header .hdr-title { font-size: 16px; }
+            #app-header .hdr-pill { font-size: 12px; padding: 3px 8px; }
+            #slide-viewport { padding: 8px 10px; }
+            #lesson-footer { padding: 8px 14px; }
+            #footer-hint { font-size: 13px; }
+            #next-btn { font-size: 16px; padding: 8px 20px; }
+        }
+
+        /* Картка слайда */
+        .slide-card {
+            background: #ffffff;
+            border: 3px solid #fed7aa;
+            box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.12);
+            animation: slideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(26px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Блоки коду Програма / Результат як у підручнику */
+        .code-window {
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            box-shadow: 4px 4px 0px #cbd5e1;
+        }
+        .result-window {
+            background: #f8fafc;
+            border: 2px solid #64748b;
+            box-shadow: 4px 4px 0px #cbd5e1;
+        }
+
+        /* Жовта рамка для визначень і важливих приміток (без робота) */
+        .note-bubble {
+            background: #fffbeb;
+            border: 3px solid #f59e0b;
+        }
+
+        /* Блоки ДОВІДКА / ІСТОРІЯ / ПІДКАЗКА */
+        .tip-box {
+            border: 3px solid #f59e0b;
+            background: #ffffff;
+        }
+        .tip-badge {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            clip-path: polygon(0 0, 88% 0, 100% 100%, 0% 100%);
+        }
+
+        /* Сині картки схем як у підручнику (Застосування NumPy, етапи Merge Sort, axis) */
+        .scheme-card {
+            background: #ffffff;
+            border: 2px solid #0284c7;
+            border-bottom: 5px solid #0284c7;
+        }
+
+        /* Блакитна рамка кроку алгоритму сортування як у підручнику */
+        .algo-frame {
+            background: #ffffff;
+            border: 2.5px solid #38bdf8;
+            box-shadow: 0 4px 10px -3px rgba(2, 132, 199, 0.14);
+        }
+
+        /* Персикові таблиці підручника */
+        .textbook-table th {
+            background-color: #fed7aa;
+            color: #1e293b;
+            border: 2px solid #fb923c;
+        }
+        .textbook-table td {
+            border: 2px solid #fdba74;
+        }
+
+        /* Підсвітка синтаксису Python як у підручнику */
+        .py-str { color: #15803d; font-weight: 700; }
+        .py-num { color: #0369a1; font-weight: 700; }
+        .py-kw  { color: #c2410c; font-weight: 800; }
+        .py-fn  { color: #7e22ce; font-weight: 700; }
+        .py-cm  { color: #dc2626; font-weight: 600; }
+        .py-out { color: #3730a3; font-weight: 700; }
+
+        /* Стилі онлайн-редактора Python (темна тема IDE) */
+        .py-ide {
+            background: #0f172a;
+            border: 3px solid #334155;
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.35);
+        }
+        .py-ide-input {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 2px solid #38bdf8;
+            caret-color: #fbbf24;
+            outline: none;
+        }
+        .py-ide-input:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+        }
+        .py-ide-input:disabled {
+            opacity: 0.85;
+            cursor: not-allowed;
+        }
+
+        /* Кнопки відповідей та навігації (не анімуємо font-size/padding, щоб автомасштаб рахував розмір миттєво) */
+        .btn-interactive {
+            transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+        }
+        .btn-interactive:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn-interactive:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Акуратний скролбар на екстремально малих екранах */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb { background: #f97316; border-radius: 6px; }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col overflow-hidden bg-slate-100">
+
+    <!-- ===================================================================== -->
+    <!-- ВЕРХНЯ ПАНЕЛЬ СТАТУСУ ТА ПРОГРЕСУ (БЕЗ ПОВЕРНЕННЯ НАЗАД)              -->
+    <!-- ===================================================================== -->
+    <header id="app-header" class="bg-white border-b-4 border-orange-500 flex flex-wrap items-center justify-between shrink-0 shadow-sm z-20">
+        <div class="flex items-center" style="gap: 12px;">
+            <!-- Іконка сортування / діаграми -->
+            <div class="hdr-logo hidden sm:flex items-center justify-center bg-orange-50 border-2 border-orange-500 shrink-0">
+                <svg viewBox="0 0 64 64" aria-label="Сортування">
+                    <rect x="8" y="38" width="10" height="18" rx="3" fill="#0284c7"/>
+                    <rect x="21" y="28" width="10" height="28" rx="3" fill="#0ea5e9"/>
+                    <rect x="34" y="18" width="10" height="38" rx="3" fill="#f59e0b"/>
+                    <rect x="47" y="8" width="10" height="48" rx="3" fill="#ea580c"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center" style="gap: 8px;">
+                    <h1 class="hdr-title font-black text-slate-900">
+                        Тема 2 • Алгоритми впорядкування масивів / списків
+                    </h1>
+                </div>
+                <p id="header-student-name" class="hdr-student font-bold text-slate-500 hidden"></p>
+            </div>
+        </div>
+
+        <!-- Індикатори прогресу та балів -->
+        <div class="flex items-center" style="gap: 10px;">
+            <span id="slide-counter" class="hdr-pill bg-slate-100 border-2 border-slate-300 text-slate-800 font-black">
+                Слайд 1 / 26
+            </span>
+            <span id="score-pill" class="hdr-pill bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-black">
+                <i class="fa-solid fa-star text-amber-500" style="margin-right: 4px;"></i><span id="score-val">0</span> / 12
+            </span>
+            <button onclick="toggleFullscreen()" class="hdr-ctrl hidden md:flex text-slate-700 hover:text-orange-700 bg-slate-100 hover:bg-orange-50 transition border-2 border-slate-300" style="padding: 7px 10px;" title="На весь екран">
+                <i class="fas fa-expand"></i>
+            </button>
+        </div>
+
+        <!-- Лінія прогресу -->
+        <div class="hdr-progress w-full bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-500 transition-all duration-300" style="width: 4%;"></div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- ОСНОВНА СЦЕНА ОДНОГО ПОТОЧНОГО СЛАЙДА                                 -->
+    <!-- ===================================================================== -->
+    <main id="slide-viewport" class="slide-stage flex-grow flex items-center justify-center">
+        <div id="slide-container" class="w-full max-w-[1680px]">
+            <!-- Вміст поточного слайда генерується динамічно через JavaScript -->
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- НИЖНЯ ПАНЕЛЬ НАВІГАЦІЇ: ЛИШЕ КНОПКА «ДАЛІ» (БЕЗ «НАЗАД»)              -->
+    <!-- ===================================================================== -->
+    <footer id="lesson-footer" class="bg-white border-t-2 border-slate-300 flex items-center justify-between shrink-0 z-20">
+        <div id="footer-hint" class="font-bold text-slate-600 flex items-center" style="gap: 8px;"></div>
+
+        <button id="next-btn" onclick="goNextSlide()" class="btn-interactive bg-orange-600 hover:bg-orange-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-black shadow-md flex items-center shrink-0">
+            <span id="next-btn-label">Розпочати урок</span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </footer>
+
+    <script>
+        /* =========================================================================
+           1. ГЛОБАЛЬНИЙ СТАН УРОКУ ТА ТАЙМЕРИ АНІМАЦІЙ
+           ========================================================================= */
+        const state = {
+            currentSlide: 0,
+            firstName: '',
+            lastName: '',
+            score: 0,
+            maxScore: 12,
+            answeredSlides: {}    // { slideIndex: { isCorrect, topicLabel } }
+        };
+
+        let activeAutoTimer = null; // Активний інтервал автовідтворення для візуалізаторів
+
+        function stopAutoPlay() {
+            if (activeAutoTimer) {
+                clearInterval(activeAutoTimer);
+                activeAutoTimer = null;
+            }
+        }
+
+        /* =========================================================================
+           2. СПІЛЬНІ SVG-ЕЛЕМЕНТИ (СТРІЛКА ПІДРУЧНИКА, ЛОГОТИП NUMPY)
+           ========================================================================= */
+        const svgArrowRight = `
+            <div class="flex justify-center items-center py-1">
+                <svg viewBox="0 0 80 50" class="w-12 h-9 sm:w-16 sm:h-11 rotate-90 lg:rotate-0 shrink-0" aria-hidden="true">
+                    <path d="M6 12 Q40 46 68 20" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
+                    <polygon points="75,13 58,15 69,29" fill="#f97316"/>
+                </svg>
+            </div>
+        `;
+
+        const svgNumpyLogo = `
+            <svg viewBox="0 0 210 64" class="h-12 sm:h-14 w-auto shrink-0" aria-label="NumPy">
+                <!-- Куб NumPy -->
+                <polygon points="32,6 54,18 32,30 10,18" fill="#4dabcf"/>
+                <polygon points="32,30 54,18 54,46 32,58" fill="#4d77cf"/>
+                <polygon points="10,18 32,30 32,58 10,46" fill="#2d4f9e"/>
+                <!-- Білі лінії граней куба -->
+                <line x1="21" y1="12" x2="43" y2="24" stroke="#ffffff" stroke-width="2.5"/>
+                <line x1="43" y1="12" x2="21" y2="24" stroke="#ffffff" stroke-width="2.5"/>
+                <line x1="43" y1="24" x2="43" y2="52" stroke="#ffffff" stroke-width="2.5"/>
+                <line x1="32" y1="44" x2="54" y2="32" stroke="#ffffff" stroke-width="2.5"/>
+                <!-- Літера N на лівій грані -->
+                <path d="M15 44 V26 L27 48 V30" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+                <!-- Текст NumPy -->
+                <text x="66" y="45" font-family="Inter, sans-serif" font-size="36" font-weight="900" fill="#1e3a8a">NumPy</text>
+            </svg>
+        `;
+
+        /* =========================================================================
+           3. ГЕНЕРАТОРИ ТОЧНИХ ПОКРОКОВИХ ДАНИХ ЗІ СКРІНІВ ПІДРУЧНИКА
+           ========================================================================= */
+
+        // 3.1. Сортування бульбашкою (Bubble Sort): [6, 5, 3, 1, 8, 7, 2, 4] (Скрін 2)
+        function buildBubbleSteps() {
+            const arr = [6, 5, 3, 1, 8, 7, 2, 4];
+            const steps = [{
+                arr: [...arr],
+                pair: [],
+                sortedCount: 0,
+                swapped: false,
+                text: 'Початковий неупорядкований список: [6, 5, 3, 1, 8, 7, 2, 4].'
+            }];
+
+            const n = arr.length;
+            for (let pass = 0; pass < n - 1; pass++) {
+                let anySwap = false;
+                for (let j = 0; j < n - 1 - pass; j++) {
+                    const a = arr[j], b = arr[j + 1];
+                    if (a > b) {
+                        steps.push({
+                            arr: [...arr],
+                            pair: [j, j + 1],
+                            sortedCount: pass,
+                            swapped: false,
+                            text: `Прохід ${pass + 1}: порівнюємо ${a} і ${b}. Оскільки ${a} > ${b}, міняємо їх місцями.`
+                        });
+                        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                        anySwap = true;
+                        steps.push({
+                            arr: [...arr],
+                            pair: [j, j + 1],
+                            sortedCount: pass,
+                            swapped: true,
+                            text: `Прохід ${pass + 1}: поміняли ${a} і ${b} місцями → більший елемент рухається вправо.`
+                        });
+                    } else {
+                        steps.push({
+                            arr: [...arr],
+                            pair: [j, j + 1],
+                            sortedCount: pass,
+                            swapped: false,
+                            text: `Прохід ${pass + 1}: порівнюємо ${a} і ${b}. Порядок правильний (${a} < ${b}), не міняємо.`
+                        });
+                    }
+                }
+                steps.push({
+                    arr: [...arr],
+                    pair: [],
+                    sortedCount: pass + 1,
+                    swapped: false,
+                    text: `Прохід ${pass + 1} завершено! Елемент ${arr[n - 1 - pass]} «сплив» на своє фінальне місце.`
+                });
+                if (!anySwap) break;
+            }
+            steps.push({
+                arr: [...arr],
+                pair: [],
+                sortedCount: n,
+                swapped: false,
+                text: 'Список повністю відсортовано за зростанням: [1, 2, 3, 4, 5, 6, 7, 8]!'
+            });
+            return steps;
+        }
+        const bubbleSteps = buildBubbleSteps();
+        let bubbleIdx = 0;
+
+        // 3.2. Сортування вибором (Selection Sort): [5, 2, 4, 6, 1, 3] (Скрін 3)
+        function buildSelectionSteps() {
+            const arr = [5, 2, 4, 6, 1, 3];
+            const steps = [{
+                arr: [...arr],
+                sorted: 0,
+                minIdx: null,
+                scanIdx: null,
+                text: 'Початковий масив: [5, 2, 4, 6, 1, 3]. Усі елементи в невпорядкованій частині.'
+            }];
+
+            const n = arr.length;
+            for (let i = 0; i < n - 1; i++) {
+                let minIdx = i;
+                steps.push({
+                    arr: [...arr],
+                    sorted: i,
+                    minIdx,
+                    scanIdx: i,
+                    text: `Крок ${i + 1}: приймаємо ${arr[i]} за поточний мінімум (MIN) у невпорядкованій частині.`
+                });
+                for (let j = i + 1; j < n; j++) {
+                    const isSmaller = arr[j] < arr[minIdx];
+                    if (isSmaller) minIdx = j;
+                    steps.push({
+                        arr: [...arr],
+                        sorted: i,
+                        minIdx,
+                        scanIdx: j,
+                        text: isSmaller
+                            ? `Перевіряємо ${arr[j]}: знайдено новий MIN = ${arr[minIdx]}!`
+                            : `Перевіряємо ${arr[j]}: поточний MIN залишається ${arr[minIdx]}.`
+                    });
+                }
+                const movedVal = arr[minIdx];
+                if (minIdx !== i) {
+                    [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+                }
+                steps.push({
+                    arr: [...arr],
+                    sorted: i + 1,
+                    minIdx: i,
+                    scanIdx: null,
+                    text: `Переносимо знайдений MIN (${movedVal}) наприкінці впорядкованої частини (SORTED).`
+                });
+            }
+            steps.push({
+                arr: [...arr],
+                sorted: n,
+                minIdx: null,
+                scanIdx: null,
+                text: 'Усі елементи перенесено до SORTED: масив [1, 2, 3, 4, 5, 6] повністю впорядковано!'
+            });
+            return steps;
+        }
+        const selectionSteps = buildSelectionSteps();
+        let selectionIdx = 0;
+
+        // 3.3. Сортування злиттям (Merge Sort): [6, 5, 3, 1, 8, 7, 2, 4] (Скрін 4)
+        const mergeSteps = [
+            {
+                phase: 'Початок',
+                topGroups: [[6,5,3,1,8,7,2,4]],
+                redItems: [],
+                bottomGroups: [],
+                level: 0,
+                text: 'Початковий масив із 8 елементів: [6, 5, 3, 1, 8, 7, 2, 4].'
+            },
+            {
+                phase: 'Етап 1 • Розбиття',
+                topGroups: [[6,5,3,1], [8,7,2,4]],
+                redItems: [],
+                bottomGroups: [],
+                level: 1,
+                text: 'Ділимо масив навпіл на два підмасиви по 4 елементи: [6 5 3 1] та [8 7 2 4].'
+            },
+            {
+                phase: 'Етап 1 • Розбиття',
+                topGroups: [[6,5], [3,1], [8,7], [2,4]],
+                redItems: [],
+                bottomGroups: [],
+                level: 2,
+                text: 'Кожну половину знову ділимо навпіл на пари: [6 5], [3 1], [8 7], [2 4].'
+            },
+            {
+                phase: 'Етап 1 • Розбиття',
+                topGroups: [[6],[5],[3],[1],[8],[7],[2],[4]],
+                redItems: [],
+                bottomGroups: [],
+                level: 3,
+                text: 'Отримали окремі елементи по 1 у групі. Тепер переходимо до етапу злиття!'
+            },
+            {
+                phase: 'Етап 2 • Злиття пар',
+                topGroups: [[3],[1],[8],[7],[2],[4]],
+                redItems: [5,6],
+                bottomGroups: [[5,6]],
+                level: 4,
+                text: 'Порівнюємо [6] і [5] → зливаємо у впорядковану пару [5 6].'
+            },
+            {
+                phase: 'Етап 2 • Злиття пар',
+                topGroups: [[8],[7],[2],[4]],
+                redItems: [1,3],
+                bottomGroups: [[5,6],[1,3]],
+                level: 4,
+                text: 'Порівнюємо [3] і [1] → зливаємо у впорядковану пару [1 3].'
+            },
+            {
+                phase: 'Етап 2 • Злиття пар',
+                topGroups: [[2],[4]],
+                redItems: [7,8],
+                bottomGroups: [[5,6],[1,3],[7,8]],
+                level: 4,
+                text: 'Порівнюємо [8] і [7] → зливаємо у впорядковану пару [7 8].'
+            },
+            {
+                phase: 'Етап 2 • Злиття пар',
+                topGroups: [],
+                redItems: [2,4],
+                bottomGroups: [[5,6],[1,3],[7,8],[2,4]],
+                level: 4,
+                text: 'Порівнюємо [2] і [4] → зливаємо у впорядковану пару [2 4]. Усі пари готові!'
+            },
+            {
+                phase: 'Етап 2 • Злиття четвірок',
+                topGroups: [[7,8],[2,4]],
+                redItems: [1,3,5,6],
+                bottomGroups: [[1,3,5,6]],
+                level: 5,
+                text: 'Зливаємо [5 6] і [1 3]: порівнюємо найменші елементи → отримуємо [1 3 5 6].'
+            },
+            {
+                phase: 'Етап 2 • Злиття четвірок',
+                topGroups: [],
+                redItems: [2,4,7,8],
+                bottomGroups: [[1,3,5,6],[2,4,7,8]],
+                level: 5,
+                text: 'Зливаємо [7 8] і [2 4]: по черзі додаємо менші значення → [2 4 7 8].'
+            },
+            {
+                phase: 'Етап 2 • Фінальне злиття',
+                topGroups: [[5,6],[7,8]],
+                redItems: [1,2,3,4],
+                bottomGroups: [[1,2,3,4]],
+                level: 6,
+                text: 'Зливаємо дві відсортовані половини [1 3 5 6] і [2 4 7 8]: спочатку 1, 2, 3, 4…'
+            },
+            {
+                phase: 'Готово!',
+                topGroups: [],
+                redItems: [],
+                bottomGroups: [[1,2,3,4,5,6,7,8]],
+                level: 6,
+                text: 'Усі частини об’єднано в один великий відсортований список: [1, 2, 3, 4, 5, 6, 7, 8]!'
+            }
+        ];
+        let mergeIdx = 0;
+
+        // 3.4. Сортування вставками (Insertion Sort): [6, 5, 3, 1, 8, 7, 2, 4] (Скрін 5)
+        function buildInsertionSteps() {
+            const arr = [6, 5, 3, 1, 8, 7, 2, 4];
+            const steps = [{
+                row: [...arr],
+                lifted: null,
+                liftedCol: -1,
+                sortedEnd: 0,
+                insertedIdx: -1,
+                text: 'Початковий масив: [6, 5, 3, 1, 8, 7, 2, 4]. Перший елемент 6 вважаємо впорядкованим.'
+            }];
+
+            for (let i = 1; i < arr.length; i++) {
+                const key = arr[i];
+                // Підіймаємо поточний елемент у червоній рамці вгору
+                const liftedRow = [...arr];
+                liftedRow[i] = null;
+                steps.push({
+                    row: [...liftedRow],
+                    lifted: key,
+                    liftedCol: i,
+                    sortedEnd: i - 1,
+                    insertedIdx: -1,
+                    text: `Беремо черговий елемент ${key} («карту») і шукаємо йому правильне місце ліворуч.`
+                });
+
+                let j = i - 1;
+                while (j >= 0 && arr[j] > key) {
+                    arr[j + 1] = arr[j];
+                    j--;
+                }
+                const targetPos = j + 1;
+                if (targetPos !== i) {
+                    const shiftedRow = [...arr];
+                    shiftedRow[targetPos] = null;
+                    steps.push({
+                        row: [...shiftedRow],
+                        lifted: key,
+                        liftedCol: targetPos,
+                        sortedEnd: i,
+                        insertedIdx: -1,
+                        text: `Зсуваємо більші за ${key} елементи праворуч, звільняючи позицію.`
+                    });
+                }
+                arr[targetPos] = key;
+                steps.push({
+                    row: [...arr],
+                    lifted: null,
+                    liftedCol: -1,
+                    sortedEnd: i,
+                    insertedIdx: targetPos,
+                    text: `Вставляємо ${key} на своє місце → перші ${i + 1} елементів уже впорядковані!`
+                });
+            }
+            steps.push({
+                row: [...arr],
+                lifted: null,
+                liftedCol: -1,
+                sortedEnd: arr.length - 1,
+                insertedIdx: -1,
+                text: 'Усі елементи зайняли свої позиції: [1, 2, 3, 4, 5, 6, 7, 8]!'
+            });
+            return steps;
+        }
+        const insertionSteps = buildInsertionSteps();
+        let insertionIdx = 0;
+
+        // 3.5. Швидке сортування (Quick Sort): [6, 5, 3, 1, 8, 7, 2, 4] (Скрін 6)
+        const quickSteps = [
+            { arr:[6,5,3,1,8,7,2,4], pivotIdx:-1, red:[], locked:[], liftedPair:[], text:'Початковий масив: [6, 5, 3, 1, 8, 7, 2, 4].' },
+            { arr:[6,5,3,1,8,7,2,4], pivotIdx:2, red:[], locked:[], liftedPair:[], text:'Крок 1: обираємо опорний елемент 3 (позначений чорним квадратом).' },
+            { arr:[6,5,3,1,8,7,2,4], pivotIdx:2, red:[0,6], locked:[], liftedPair:[], text:'Крок 2 (розбиття): ліворуч 6 > 3, праворуч 2 < 3 — готуємо обмін.' },
+            { arr:[2,5,3,1,8,7,6,4], pivotIdx:2, red:[0,6], locked:[], liftedPair:[0,6], text:'Поміняли місцями 6 і 2: менше (2) пішло ліворуч, більше (6) — праворуч.' },
+            { arr:[2,5,3,1,8,7,6,4], pivotIdx:2, red:[1,3], locked:[], liftedPair:[], text:'Продовжуємо розбиття відносно 3: знаходимо пару 5 (ліворуч) і 1 (праворуч).' },
+            { arr:[2,1,3,5,8,7,6,4], pivotIdx:-1, red:[1,3], locked:[2], liftedPair:[1,3], text:'Поміняли 5 і 1! Опорний елемент 3 став на остаточне місце (ліворуч [2, 1], праворуч [5, 8, 7, 6, 4]).' },
+            { arr:[2,1,3,5,8,7,6,4], pivotIdx:1, red:[0,1], locked:[2], liftedPair:[], text:'Крок 3: повторюємо для лівої частини [2, 1]. Опорний — 1, міняємо 2 і 1.' },
+            { arr:[1,2,3,5,8,7,6,4], pivotIdx:-1, red:[], locked:[0,1,2], liftedPair:[], text:'Ліва частина [1, 2, 3] повністю впорядкована!' },
+            { arr:[1,2,3,5,8,7,6,4], pivotIdx:7, red:[3,7], locked:[0,1,2], liftedPair:[], text:'Права частина [5, 8, 7, 6, 4]: обираємо опорний 4, міняємо з 5.' },
+            { arr:[1,2,3,4,8,7,6,5], pivotIdx:6, red:[4,7], locked:[0,1,2,3], liftedPair:[], text:'Елемент 4 зафіксовано! Для [8, 7, 6, 5] опорний 6: міняємо 8 і 5.' },
+            { arr:[1,2,3,4,5,7,6,8], pivotIdx:6, red:[5,6], locked:[0,1,2,3,4], liftedPair:[], text:'Поміняли 8 і 5 → [5, 7, 6, 8]. Тепер міняємо 7 і 6.' },
+            { arr:[1,2,3,4,5,6,7,8], pivotIdx:-1, red:[], locked:[0,1,2,3,4,5,6,7], liftedPair:[], text:'Усі підмасиви впорядковано: [1, 2, 3, 4, 5, 6, 7, 8]!' }
+        ];
+        let quickIdx = 0;
+
+        // 3.6. Таблиця 2D масиву зі Скріну 8
+        const matrixBase = [
+            [45, 72, 11, 90],
+            [33, 81, 56, 19],
+            [78, 24, 65, 40],
+            [12, 99, 84, 51]
+        ];
+        const matrixAxis1 = [
+            [11, 45, 72, 90],
+            [19, 33, 56, 81],
+            [24, 40, 65, 78],
+            [12, 51, 84, 99]
+        ];
+        const matrixAxis0 = [
+            [12, 24, 11, 19],
+            [33, 72, 56, 40],
+            [45, 81, 65, 51],
+            [78, 99, 84, 90]
+        ];
+
+        /* =========================================================================
+           4. ВИЗНАЧЕННЯ ВСІХ 26 СЛАЙДІВ (ТЕОРІЯ + 12 ЗАВДАНЬ + ПІДСУМОК)
+           ========================================================================= */
+        const slides = [
+
+            /* ---------------- СЛАЙД 1: ТИТУЛЬНИЙ + ІМ'Я ТА ПРІЗВИЩЕ ---------------- */
+            {
+                type: 'intro',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-6 sm:p-10 md:p-12 flex flex-col gap-7">
+                        <div class="space-y-3 text-center">
+                            <span class="inline-block bg-orange-100 border-2 border-orange-400 text-orange-800 font-black text-lg sm:text-xl px-5 py-1 rounded-full">
+                                Інформатика • 9 клас • Тема 2
+                            </span>
+                            <h2 class="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 leading-tight">
+                                Алгоритми впорядкування
+                                <span class="block text-orange-600 text-2xl sm:text-3xl md:text-4xl mt-2">масивів / списків (Python та NumPy)</span>
+                            </h2>
+                        </div>
+
+                        <!-- Віконечко введення Імені та Прізвища -->
+                        <div class="bg-orange-50 border-3 border-orange-400 rounded-3xl p-5 sm:p-7 space-y-4">
+                            <h3 class="text-2xl sm:text-3xl font-black text-orange-950 flex items-center gap-3">
+                                <i class="fa-solid fa-user-graduate text-orange-600"></i>
+                                Введи свої дані перед початком уроку:
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="inp-firstname" class="block text-lg sm:text-xl font-extrabold text-slate-800 mb-1.5">Ім’я:</label>
+                                    <input id="inp-firstname" type="text" value="${escapeHtml(state.firstName)}"
+                                           oninput="handleNameInput()"
+                                           class="w-full text-xl sm:text-2xl font-bold px-5 py-3.5 rounded-2xl border-2 border-orange-400 bg-white focus:border-orange-600 focus:ring-4 focus:ring-orange-200 outline-none transition">
+                                </div>
+                                <div>
+                                    <label for="inp-lastname" class="block text-lg sm:text-xl font-extrabold text-slate-800 mb-1.5">Прізвище:</label>
+                                    <input id="inp-lastname" type="text" value="${escapeHtml(state.lastName)}"
+                                           oninput="handleNameInput()"
+                                           class="w-full text-xl sm:text-2xl font-bold px-5 py-3.5 rounded-2xl border-2 border-orange-400 bg-white focus:border-orange-600 focus:ring-4 focus:ring-orange-200 outline-none transition">
+                                </div>
+                            </div>
+                            <div id="intro-error" class="hidden bg-rose-100 border-2 border-rose-400 text-rose-900 font-bold text-lg px-4 py-2.5 rounded-xl">
+                                <i class="fa-solid fa-triangle-exclamation mr-2"></i>Будь ласка, введи і своє ім’я, і прізвище, щоб розпочати!
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 2: ТЕОРІЯ 1 — ВПОРЯДКУВАННЯ ДАНИХ ТА МАСИВ ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-6 sm:p-9 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-sky-700 flex items-center gap-3">
+                                <span class="inline-block w-8 h-6 bg-amber-400 shrink-0" style="clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%, 25% 50%);"></span>
+                                Впорядкування даних (або сортування)
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 1</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                            <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+                                <p class="text-xl sm:text-2xl font-semibold text-slate-800 leading-snug">
+                                    <strong class="text-slate-950">Масив даних (або просто масив)</strong> — це структура даних, яка зберігає колекцію елементів <strong>одного типу</strong> в суміжних (послідовних) комірках пам’яті. Завдяки цій властивості доступ до будь-якого елемента масиву відбувається за його <strong>індексом</strong> (порядковим номером), і це дуже швидка операція.
+                                </p>
+
+                                <!-- Схема суміжних комірок пам'яті -->
+                                <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 space-y-2">
+                                    <div class="text-base sm:text-lg font-black text-sky-900">Суміжні комірки пам’яті масиву (доступ за індексом):</div>
+                                    <div class="grid grid-cols-5 gap-2 text-center font-mono">
+                                        ${[12, 7, 9, 10, 8].map((v, i) => `
+                                            <div class="bg-white border-2 border-sky-500 rounded-xl p-2 shadow-sm">
+                                                <div class="text-xs sm:text-sm font-black text-sky-700">індекс [${i}]</div>
+                                                <div class="text-xl sm:text-2xl font-black text-slate-900">${v}</div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <div class="note-bubble rounded-2xl p-4 text-lg sm:text-xl font-bold italic text-slate-900 leading-snug">
+                                    Сортування допомагає нам «навести лад» у масиві даних. Уявіть журнал із оцінками: якщо впорядкуємо їх <strong>за зростанням</strong> — легко знайдемо найнижчу й найвищу, а якщо <strong>за спаданням</strong> — одразу побачимо найкращі результати.
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+                                <div class="note-bubble rounded-3xl p-5 sm:p-6 flex-1 flex flex-col justify-center">
+                                    <p class="text-lg sm:text-2xl font-bold italic text-slate-900 text-center leading-snug">
+                                        <strong class="not-italic text-orange-800 block mb-2">Впорядкування даних (або сортування) —</strong>
+                                        це процес розташування елементів множини даних у певному порядку відповідно до заданої ознаки або критерію: за алфавітом, за числовим значенням (від меншого до більшого або навпаки), за датою чи будь-яким іншим критерієм.
+                                    </p>
+                                </div>
+                                <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-3.5 text-base sm:text-lg font-bold italic text-slate-800 text-center">
+                                    Сортування даних виникло за потреби людини та машин впорядковувати інформацію для її пошуку, аналізу та зручного представлення.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 3: ТЕОРІЯ 2 — БІБЛІОТЕКА NUMPY ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-4">
+                                ${svgNumpyLogo}
+                                <span class="hidden sm:inline text-xl sm:text-2xl font-black text-slate-700">Масиви числових даних у Python</span>
+                            </div>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 2</span>
+                        </div>
+
+                        <p class="text-lg sm:text-2xl font-semibold text-slate-800 leading-snug">
+                            У <strong>Python</strong> немає окремого вбудованого типу «масив» — зазвичай використовують списки. Проте для великих наборів <strong>чисел</strong> застосовують бібліотеку <strong class="text-blue-800">NumPy</strong>: її масиви <strong>швидші</strong>, <strong>компактніші</strong>, споживають набагато <strong>менше пам’яті</strong> та мають багато вбудованих функцій для математичних операцій і сортування.
+                        </p>
+
+                        <!-- Схема: Застосування NumPy (точно як у скріні 1) -->
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-2">
+                            <div class="text-center text-xl sm:text-2xl font-black text-slate-900">Застосування NumPy</div>
+                            <svg viewBox="0 0 800 36" class="w-full h-7 hidden sm:block" aria-hidden="true">
+                                <line x1="100" y1="16" x2="700" y2="16" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="400" y1="2" x2="400" y2="16" stroke="#f59e0b" stroke-width="3.5"/>
+                                <line x1="100" y1="16" x2="100" y2="34" stroke="#f59e0b" stroke-width="3.5"/>
+                                <line x1="300" y1="16" x2="300" y2="34" stroke="#f59e0b" stroke-width="3.5"/>
+                                <line x1="500" y1="16" x2="500" y2="34" stroke="#f59e0b" stroke-width="3.5"/>
+                                <line x1="700" y1="16" x2="700" y2="34" stroke="#f59e0b" stroke-width="3.5"/>
+                            </svg>
+                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center">
+                                ${['Машинне навчання', 'Аналіз даних', 'Статистика', 'Обробка зображень'].map(t => `
+                                    <div class="scheme-card rounded-2xl py-3 px-3 text-lg sm:text-xl font-black text-slate-900 shadow-sm">${t}</div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- ДОВІДКА (точно за скріном 1) -->
+                        <div>
+                            <div class="tip-badge inline-block px-6 py-1 rounded-t-2xl">
+                                <span class="text-white font-black text-lg tracking-wider uppercase">ДОВІДКА</span>
+                            </div>
+                            <div class="tip-box rounded-b-2xl rounded-tr-2xl p-3.5 sm:p-4 text-base sm:text-xl font-semibold text-slate-900 leading-snug">
+                                <strong>NumPy</strong> (скорочення від <strong>Numerical Python</strong>) створений у <strong>2005 році Тревісом Оліфантом</strong>. Він об’єднав найкращі функції двох попередніх бібліотек — <strong>Numeric</strong> (Джим Гаґунін, 1995) та <strong>Numarray</strong>, ставши фундаментальною бібліотекою для наукових обчислень і машинного навчання в Python.
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 4: ЗАВДАННЯ 1/12 (ТЕСТ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 1,
+                topicLabel: 'Масиви та бібліотека NumPy',
+                question: 'Чому для обробки великих наборів числових даних у Python використовують масиви бібліотеки NumPy замість звичайних списків?',
+                options: [
+                    'У Python взагалі не існує списків для зберігання чисел',
+                    'Масиви NumPy швидші, компактніші та споживають набагато менше пам’яті',
+                    'Масиви NumPy призначені виключно для зберігання тексту',
+                    'У масивах NumPy не можна звертатися до елементів за індексом'
+                ],
+                correct: 1,
+                explanation: 'Масив NumPy призначений саме для чисел: він працює набагато швидше за список Python, компактніший та споживає значно менше пам’яті, що сприяє оптимізації коду.'
+            },
+
+            /* ---------------- СЛАЙД 5: ТЕОРІЯ 3 — ВБУДОВАНЕ СОРТУВАННЯ В PYTHON ---------------- */
+            {
+                type: 'theory',
+                onMount: () => renderMarksDemo('orig'),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-6 sm:p-9 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-sky-700">Вбудоване сортування в Python</h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 3</span>
+                        </div>
+
+                        <p class="text-xl sm:text-2xl font-semibold text-slate-800 leading-snug">
+                            Python має вбудовану функцію <code class="font-mono font-black text-purple-800 bg-purple-50 px-2 rounded">sorted()</code> та метод списку <code class="font-mono font-black text-orange-800 bg-orange-50 px-2 rounded">.sort()</code>, які дають змогу впорядковувати дані за зростанням або спаданням.
+                        </p>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                            <div class="lg:col-span-7 code-window rounded-2xl p-4 font-mono text-base sm:text-xl leading-relaxed overflow-x-auto">
+                                <div>marks = [<span class="py-num">12</span>, <span class="py-num">7</span>, <span class="py-num">9</span>, <span class="py-num">10</span>, <span class="py-num">8</span>]</div>
+                                <div><span class="py-fn">print</span>(<span class="py-fn">sorted</span>(marks)) <span class="py-cm"># [7, 8, 9, 10, 12]</span></div>
+                                <div><span class="py-fn">print</span>(<span class="py-fn">sorted</span>(marks, reverse=<span class="py-kw">True</span>)) <span class="py-cm"># [12, 10, 9, 8, 7]</span></div>
+                            </div>
+                            <div class="lg:col-span-1">${svgArrowRight}</div>
+                            <div class="lg:col-span-4 result-window rounded-2xl p-4 font-mono text-lg sm:text-2xl py-out leading-relaxed">
+                                <div>[7, 8, 9, 10, 12]</div>
+                                <div>[12, 10, 9, 8, 7]</div>
+                            </div>
+                        </div>
+
+                        <div class="note-bubble rounded-2xl p-4 text-lg sm:text-2xl font-bold text-slate-900 text-center">
+                            <code class="font-mono font-black text-orange-700">reverse=True</code> — це аргумент у функціях сортування, який вказує на впорядкування у зворотному або спадному порядку.
+                        </div>
+
+                        <!-- Інтерактивна перевірка журналу оцінок -->
+                        <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="renderMarksDemo('orig')" id="mbtn-orig" class="btn-interactive font-black text-base sm:text-lg px-4 py-2 rounded-xl border-2">Початкові</button>
+                                <button onclick="renderMarksDemo('asc')" id="mbtn-asc" class="btn-interactive font-black text-base sm:text-lg px-4 py-2 rounded-xl border-2">sorted(marks)</button>
+                                <button onclick="renderMarksDemo('desc')" id="mbtn-desc" class="btn-interactive font-black text-base sm:text-lg px-4 py-2 rounded-xl border-2">reverse=True</button>
+                            </div>
+                            <div id="marks-demo-bars" class="flex items-end gap-3 h-20"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 6: ЗАВДАННЯ 2/12 (РЕДАКТОР PYTHON) ---------------- */
+            {
+                type: 'python',
+                taskNum: 2,
+                topicLabel: 'Сортування за спаданням (reverse=True)',
+                prompt: 'У редакторі Python допиши команду, яка виведе список оцінок marks, відсортований за спаданням (від 12 до 7) за допомогою функції sorted().',
+                setupLines: [
+                    'marks = [12, 7, 9, 10, 8]',
+                    '# Виведи відсортований за спаданням список оцінок:'
+                ],
+                afterLines: [],
+                correctDisplay: 'print(sorted(marks, reverse=True))',
+                expectedConsole: '[12, 10, 9, 8, 7]',
+                validate: (code) => {
+                    const norm = code.replace(/\s+/g, '');
+                    if (norm === 'print(sorted(marks,reverse=True))') {
+                        return { ok: true, output: '[12, 10, 9, 8, 7]' };
+                    }
+                    if (norm === 'print(sorted(marks))') {
+                        return { ok: false, output: '[7, 8, 9, 10, 12] — це за зростанням! Додай аргумент reverse=True.' };
+                    }
+                    if (norm === 'sorted(marks,reverse=True)') {
+                        return { ok: false, output: 'Не забудь вивести результат командою print(...)!' };
+                    }
+                    return { ok: false, output: 'Помилка! Очікувалась команда print(sorted(marks, reverse=True)).' };
+                },
+                explanation: 'Для впорядкування у спадному порядку функції sorted() передають аргумент reverse=True: print(sorted(marks, reverse=True)).'
+            },
+
+            /* ---------------- СЛАЙД 7: ТЕОРІЯ 4 — СОРТУВАННЯ БУЛЬБАШКОЮ (BUBBLE SORT) ---------------- */
+            {
+                type: 'theory',
+                onMount: () => { bubbleIdx = 0; renderBubbleStep(); },
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-sky-700 flex items-center gap-3">
+                                <span class="inline-block w-7 h-5 bg-amber-400 shrink-0" style="clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%, 25% 50%);"></span>
+                                Сортування бульбашкою (Bubble Sort)
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 4</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                            <p class="lg:col-span-8 text-lg sm:text-xl font-semibold text-slate-800 leading-snug">
+                                Багаторазово переглядаємо список, <strong>порівнюючи сусідні елементи</strong>. Якщо порядок неправильний — <strong>міняємо їх місцями</strong>. Крок за кроком більші елементи «спливають» угору (в кінець) списку, ніби бульбашки у воді.
+                            </p>
+                            <div class="lg:col-span-4 note-bubble rounded-2xl p-3 text-sm sm:text-base font-bold italic text-slate-900 leading-snug">
+                                <strong>Недолік:</strong> повільний на великих даних — у найгіршому разі час виконання зростає <strong>пропорційно квадрату кількості елементів</strong> ($n^2$).
+                            </div>
+                        </div>
+
+                        <!-- Інтерактивна схема підручника + графік стовпчиків -->
+                        <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="bubble-step-counter" class="font-black text-sky-950 text-base sm:text-lg">Крок 0</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="stepBubble(-1)" class="btn-interactive bg-white border-2 border-sky-400 text-sky-900 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-backward-step mr-1"></i>Назад</button>
+                                    <button onclick="stepBubble(1)" class="btn-interactive bg-sky-600 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base">Крок<i class="fa-solid fa-forward-step ml-1"></i></button>
+                                    <button onclick="toggleBubbleAuto()" id="bubble-auto-btn" class="btn-interactive bg-orange-500 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-play mr-1"></i>Авто</button>
+                                    <button onclick="resetBubble()" class="btn-interactive bg-slate-200 text-slate-800 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-rotate-left"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                                <!-- Кадр як у підручнику (блакитна рамка, червоні порівнювані, темні впорядковані) -->
+                                <div class="lg:col-span-7 flex flex-col gap-2">
+                                    <div id="bubble-frame" class="algo-frame rounded-2xl p-4 flex justify-center items-center gap-2 sm:gap-3"></div>
+                                    <div id="bubble-desc" class="bg-white border border-sky-300 rounded-xl px-4 py-2 min-h-[3.25rem] flex items-center justify-center text-base sm:text-lg font-bold text-slate-800 text-center"></div>
+                                </div>
+                                <!-- Стовпчикова діаграма + легенда -->
+                                <div class="lg:col-span-5 bg-white border-2 border-sky-200 rounded-2xl p-3 flex flex-col justify-between gap-2">
+                                    <div id="bubble-bars" class="flex items-end justify-around h-28 px-2"></div>
+                                    <div class="flex flex-wrap justify-center gap-3 text-xs sm:text-sm font-bold">
+                                        <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded border-2 border-rose-600 bg-rose-100 inline-block"></span>Порівняння</span>
+                                        <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded border-2 border-slate-800 bg-slate-200 inline-block"></span>Упорядковано</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 8: ЗАВДАННЯ 3/12 (ТЕСТ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 3,
+                topicLabel: 'Сортування бульбашкою (Bubble Sort)',
+                question: 'У чому полягає головний недолік алгоритму сортування бульбашкою (Bubble Sort) на великих наборах даних?',
+                options: [
+                    'Він може сортувати лише парні числа',
+                    'Він змінює початкову кількість елементів списку',
+                    'У найгіршому разі час виконання зростає пропорційно квадрату кількості елементів',
+                    'Він працює лише у двовимірних масивах NumPy'
+                ],
+                correct: 2,
+                explanation: 'Перевага Bubble Sort — у наочності, але на великих наборах даних він повільний: у найгіршому разі час його виконання зростає пропорційно квадрату кількості елементів.'
+            },
+
+            /* ---------------- СЛАЙД 9: ТЕОРІЯ 5 — СОРТУВАННЯ ВИБОРОМ (SELECTION SORT) ---------------- */
+            {
+                type: 'theory',
+                onMount: () => { selectionIdx = 0; renderSelectionStep(); },
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-sky-700 flex items-center gap-3">
+                                <span class="inline-block w-7 h-5 bg-amber-400 shrink-0" style="clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%, 25% 50%);"></span>
+                                Сортування вибором (Selection Sort)
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 5</span>
+                        </div>
+
+                        <p class="text-lg sm:text-xl font-semibold text-slate-800 leading-snug">
+                            Алгоритм вибору теж належить до простих, але працює <strong>трохи швидше за бульбашкове</strong>. Ми ділимо масив на дві частини — <strong>впорядковану (SORTED)</strong> та <strong>невпорядковану (UNSORTED)</strong>. На кожному кроці шукаємо <strong>найменший елемент (MIN)</strong> серед невпорядкованих і переносимо його наприкінці впорядкованої частини.
+                        </p>
+
+                        <!-- Точна інтерактивна схема Selection Sort для [5, 2, 4, 6, 1, 3] (Скрін 3) -->
+                        <div class="bg-emerald-50/70 border-2 border-emerald-400 rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="sel-step-counter" class="font-black text-emerald-950 text-base sm:text-lg">Крок 0</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="stepSelection(-1)" class="btn-interactive bg-white border-2 border-emerald-500 text-emerald-900 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-backward-step mr-1"></i>Назад</button>
+                                    <button onclick="stepSelection(1)" class="btn-interactive bg-emerald-600 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base">Крок<i class="fa-solid fa-forward-step ml-1"></i></button>
+                                    <button onclick="toggleSelectionAuto()" id="sel-auto-btn" class="btn-interactive bg-orange-500 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-play mr-1"></i>Авто</button>
+                                    <button onclick="resetSelection()" class="btn-interactive bg-slate-200 text-slate-800 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-rotate-left"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                                <div class="lg:col-span-7 flex flex-col gap-2">
+                                    <div id="sel-frame" class="algo-frame rounded-2xl px-4 py-5 flex justify-center items-center min-h-[7.5rem]"></div>
+                                    <div id="sel-desc" class="bg-white border border-emerald-300 rounded-xl px-4 py-2 min-h-[3.25rem] flex items-center justify-center text-base sm:text-lg font-bold text-slate-800 text-center"></div>
+                                </div>
+                                <div class="lg:col-span-5 bg-white border-2 border-emerald-200 rounded-2xl p-3 flex flex-col justify-between gap-2">
+                                    <div id="sel-bars" class="flex items-end justify-around h-28 px-2"></div>
+                                    <div class="flex flex-wrap justify-center gap-3 text-xs sm:text-sm font-bold">
+                                        <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded-full bg-lime-500 inline-block"></span>Поточний MIN</span>
+                                        <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-sky-600 inline-block"></span>SORTED</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 10: ЗАВДАННЯ 4/12 (ТЕСТ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 4,
+                topicLabel: 'Сортування вибором (Selection Sort)',
+                question: 'У масиві [5, 2, 4, 6, 1, 3] виконується сортування вибором (Selection Sort). Який елемент буде знайдено як MIN і перенесено на першу позицію (у частину SORTED) на 1-му кроці?',
+                options: [
+                    '6',
+                    '2',
+                    '1',
+                    '3'
+                ],
+                correct: 2,
+                explanation: 'У сортуванні вибором на кожному кроці серед усіх невпорядкованих елементів шукають найменший (MIN). Серед [5, 2, 4, 6, 1, 3] найменшим є 1 — саме воно стає на перше місце.'
+            },
+
+            /* ---------------- СЛАЙД 11: ТЕОРІЯ 6 — СОРТУВАННЯ ЗЛИТТЯМ (ІДЕЯ ТА ІСТОРІЯ) ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-6 sm:p-9 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-sky-700 flex items-center gap-3">
+                                <span class="inline-block w-8 h-6 bg-amber-400 shrink-0" style="clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%, 25% 50%);"></span>
+                                Сортування злиттям (Merge Sort)
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 6</span>
+                        </div>
+
+                        <p class="text-xl sm:text-2xl font-bold text-slate-800">
+                            Більш ефективний підхід — це принцип <span class="text-orange-700 font-black">«розділяй і володарюй»</span>.
+                        </p>
+
+                        <!-- Схема 2 етапів Merge Sort точно за Скріном 3 -->
+                        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-2">
+                            <div class="text-center text-xl sm:text-2xl font-black text-slate-900">Алгоритм злиття складається з двох етапів:</div>
+                            <svg viewBox="0 0 800 32" class="w-full h-6 hidden sm:block" aria-hidden="true">
+                                <line x1="200" y1="14" x2="600" y2="14" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="400" y1="2" x2="400" y2="14" stroke="#f59e0b" stroke-width="3.5"/>
+                                <line x1="200" y1="14" x2="200" y2="30" stroke="#f59e0b" stroke-width="3.5"/>
+                                <line x1="600" y1="14" x2="600" y2="30" stroke="#f59e0b" stroke-width="3.5"/>
+                            </svg>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="scheme-card rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-slate-900">
+                                    <span class="font-black text-sky-700 text-2xl mr-2">1.</span>Масив ділиться на дрібніші частини, аж доки ми не отримаємо окремих елементів.
+                                </div>
+                                <div class="scheme-card rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-slate-900">
+                                    <span class="font-black text-sky-700 text-2xl mr-2">2.</span>Потім ці частини поступово «зливаються» парами, утворюючи впорядковані підмасиви, доки не збереться один великий відсортований список.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок ІСТОРІЯ точно за Скріном 3 -->
+                        <div>
+                            <div class="tip-badge inline-block px-6 py-1 rounded-t-2xl">
+                                <span class="text-white font-black text-lg tracking-wider uppercase">ІСТОРІЯ</span>
+                            </div>
+                            <div class="tip-box rounded-b-2xl rounded-tr-2xl p-4 text-base sm:text-xl font-semibold text-slate-900 leading-snug">
+                                <strong>Сортування злиттям</strong> було винайдено американським математиком і вченим <strong>Джоном фон Нейманом у 1945 році</strong>. Алгоритм базується на ідеї рекурсивного розбиття проблеми на менші частини. Фон Нейман зрозумів, що набагато легше об’єднати (злити) два вже відсортовані списки, ніж сортувати один неорганізований список.
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 12: ТЕОРІЯ 7 — СХЕМА MERGE SORT (СКРІН 4) ---------------- */
+            {
+                type: 'theory',
+                onMount: () => { mergeIdx = 0; renderMergeStep(); },
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-sky-700">Сортування злиттям: покрокова схема</h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 7</span>
+                        </div>
+
+                        <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="merge-step-counter" class="font-black text-sky-950 text-base sm:text-lg">Крок 0</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="stepMerge(-1)" class="btn-interactive bg-white border-2 border-sky-400 text-sky-900 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-backward-step mr-1"></i>Назад</button>
+                                    <button onclick="stepMerge(1)" class="btn-interactive bg-sky-600 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base">Крок<i class="fa-solid fa-forward-step ml-1"></i></button>
+                                    <button onclick="toggleMergeAuto()" id="merge-auto-btn" class="btn-interactive bg-orange-500 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-play mr-1"></i>Авто</button>
+                                    <button onclick="resetMerge()" class="btn-interactive bg-slate-200 text-slate-800 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-rotate-left"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- Активний кадр як у скріні 4 -->
+                            <div id="merge-frame" class="algo-frame rounded-2xl p-4 min-h-[8.5rem] flex flex-col justify-center gap-3"></div>
+
+                            <!-- Повне дерево розбиття та злиття (SVG-схема) -->
+                            <div class="bg-white border-2 border-sky-200 rounded-2xl p-3">
+                                <div class="grid grid-cols-1 gap-1.5 font-mono text-center text-sm sm:text-base font-bold" id="merge-tree"></div>
+                            </div>
+
+                            <div id="merge-desc" class="bg-white border border-sky-300 rounded-xl px-4 py-2 min-h-[3.25rem] flex items-center justify-center text-base sm:text-lg font-bold text-slate-800 text-center"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 13: ЗАВДАННЯ 5/12 (ТЕСТ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 5,
+                topicLabel: 'Сортування злиттям (Merge Sort)',
+                question: 'На якій ідеї базується алгоритм сортування злиттям (Merge Sort), винайдений Джоном фон Нейманом у 1945 році?',
+                options: [
+                    'Порівняння лише сусідніх елементів, доки найбільший не «спливе» в кінець',
+                    '«Розділяй і володарюй»: розбиття на окремі елементи та поступове злиття парами у впорядковані підмасиви',
+                    'Видалення найбільшого елемента з масиву на кожному кроці',
+                    'Сортування тільки за стовпцями двовимірної матриці'
+                ],
+                correct: 1,
+                explanation: 'Сортування злиттям реалізує підхід «розділяй і володарюй»: спочатку масив ділиться до окремих елементів, а потім вони зливаються парами у впорядковані підмасиви.'
+            },
+
+            /* ---------------- СЛАЙД 14: ТЕОРІЯ 8 — СОРТУВАННЯ ВСТАВКАМИ (INSERTION SORT) ---------------- */
+            {
+                type: 'theory',
+                onMount: () => { insertionIdx = 0; renderInsertionStep(); },
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-sky-700 flex items-center gap-3">
+                                <span class="inline-block w-7 h-5 bg-amber-400 shrink-0" style="clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%, 25% 50%);"></span>
+                                Сортування вставками (Insertion Sort)
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 8</span>
+                        </div>
+
+                        <p class="text-lg sm:text-xl font-semibold text-slate-800 leading-snug">
+                            Цей метод нагадує процес <strong>розкладання карт у руці</strong>. Ми беремо черговий елемент і вставляємо його на правильне місце серед тих, що вже впорядковані. Для невеликих масивів алгоритм досить зручний і швидкий, хоча на великих обсягах даних поступається складнішим методам.
+                        </p>
+
+                        <!-- Інтерактивна схема з піднятою червоною карткою (точно як у Скріні 5) -->
+                        <div class="bg-amber-50/70 border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="ins-step-counter" class="font-black text-amber-950 text-base sm:text-lg">Крок 0</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="stepInsertion(-1)" class="btn-interactive bg-white border-2 border-amber-500 text-amber-950 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-backward-step mr-1"></i>Назад</button>
+                                    <button onclick="stepInsertion(1)" class="btn-interactive bg-amber-600 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base">Крок<i class="fa-solid fa-forward-step ml-1"></i></button>
+                                    <button onclick="toggleInsertionAuto()" id="ins-auto-btn" class="btn-interactive bg-orange-600 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-play mr-1"></i>Авто</button>
+                                    <button onclick="resetInsertion()" class="btn-interactive bg-slate-200 text-slate-800 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-rotate-left"></i></button>
+                                </div>
+                            </div>
+
+                            <div id="ins-frame" class="algo-frame rounded-2xl p-4 sm:p-5 space-y-2"></div>
+
+                            <div id="ins-desc" class="bg-white border border-amber-300 rounded-xl px-4 py-2 min-h-[3.25rem] flex items-center justify-center text-base sm:text-lg font-bold text-slate-800 text-center"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 15: ЗАВДАННЯ 6/12 (ТЕСТ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 6,
+                topicLabel: 'Сортування вставками (Insertion Sort)',
+                question: 'Який алгоритм сортування нагадує процес розкладання гральних карт у руці — беремо черговий елемент і вставляємо його на правильне місце серед уже впорядкованих?',
+                options: [
+                    'Сортування бульбашкою (Bubble Sort)',
+                    'Сортування вставками (Insertion Sort)',
+                    'Швидке сортування (Quick Sort)',
+                    'Сортування злиттям (Merge Sort)'
+                ],
+                correct: 1,
+                explanation: 'Саме сортування вставками (Insertion Sort) працює за принципом розкладання карт у руці: черговий елемент вставляється у свою позицію в уже впорядкованій частині.'
+            },
+
+            /* ---------------- СЛАЙД 16: ТЕОРІЯ 9 — ШВИДКЕ СОРТУВАННЯ (QUICK SORT) ---------------- */
+            {
+                type: 'theory',
+                onMount: () => { quickIdx = 0; renderQuickStep(); },
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-sky-700 flex items-center gap-3">
+                                <span class="inline-block w-7 h-5 bg-amber-400 shrink-0" style="clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%, 25% 50%);"></span>
+                                Швидке сортування (Quick Sort)
+                            </h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 9</span>
+                        </div>
+
+                        <!-- 3-крокова схема «Ідея швидкого сортування» (Скрін 6) -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="border-2 border-slate-500 rounded-2xl overflow-hidden bg-white shadow-sm">
+                                <div class="bg-sky-200 px-3 py-1 text-xs font-black text-slate-700 border-b border-slate-400">••• Крок 1</div>
+                                <div class="p-3 text-base sm:text-lg font-bold text-slate-900">1. Обираємо один елемент як <strong>опорний</strong>.</div>
+                            </div>
+                            <div class="border-2 border-slate-500 rounded-2xl overflow-hidden bg-white shadow-sm">
+                                <div class="bg-sky-200 px-3 py-1 text-xs font-black text-slate-700 border-b border-slate-400">••• Крок 2</div>
+                                <div class="p-3 text-base sm:text-lg font-bold text-slate-900">2. Менші значення — <strong>ліворуч</strong>, більші — <strong>праворуч</strong> (<strong>розбиття</strong>).</div>
+                            </div>
+                            <div class="border-2 border-slate-500 rounded-2xl overflow-hidden bg-white shadow-sm">
+                                <div class="bg-sky-200 px-3 py-1 text-xs font-black text-slate-700 border-b border-slate-400">••• Крок 3</div>
+                                <div class="p-3 text-base sm:text-lg font-bold text-slate-900">3. Повторюємо для кожної частини, доки всі підмасиви не впорядкуються.</div>
+                            </div>
+                        </div>
+
+                        <!-- Інтерактивна схема Quick Sort (точно як у Скріні 6) -->
+                        <div class="bg-purple-50/70 border-2 border-purple-400 rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="quick-step-counter" class="font-black text-purple-950 text-base sm:text-lg">Крок 0</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="stepQuick(-1)" class="btn-interactive bg-white border-2 border-purple-500 text-purple-950 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-backward-step mr-1"></i>Назад</button>
+                                    <button onclick="stepQuick(1)" class="btn-interactive bg-purple-600 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base">Крок<i class="fa-solid fa-forward-step ml-1"></i></button>
+                                    <button onclick="toggleQuickAuto()" id="quick-auto-btn" class="btn-interactive bg-orange-500 text-white font-black px-4 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-play mr-1"></i>Авто</button>
+                                    <button onclick="resetQuick()" class="btn-interactive bg-slate-200 text-slate-800 font-black px-3 py-1.5 rounded-xl text-sm sm:text-base"><i class="fa-solid fa-rotate-left"></i></button>
+                                </div>
+                            </div>
+
+                            <div id="quick-frame" class="algo-frame rounded-2xl p-4 flex justify-center items-center gap-2 sm:gap-3"></div>
+                            <div class="flex flex-wrap justify-center gap-4 text-xs sm:text-sm font-bold">
+                                <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded bg-slate-900 inline-block"></span>Опорний елемент</span>
+                                <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border-2 border-rose-600 bg-rose-100 inline-block"></span>Пара обміну</span>
+                                <span class="flex items-center gap-1.5"><span class="w-4 h-4 rounded border-2 border-slate-700 bg-slate-200 inline-block"></span>На своєму місці</span>
+                            </div>
+                            <div id="quick-desc" class="bg-white border border-purple-300 rounded-xl px-4 py-2 min-h-[3.25rem] flex items-center justify-center text-base sm:text-lg font-bold text-slate-800 text-center"></div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 17: ЗАВДАННЯ 7/12 (ТЕСТ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 7,
+                topicLabel: 'Швидке сортування (Quick Sort)',
+                question: 'Як у швидкому сортуванні (Quick Sort) називається процес розміщення всіх менших за опорний елемент значень ліворуч, а більших — праворуч?',
+                options: [
+                    'Злиттям',
+                    'Розбиттям',
+                    'Індексацією',
+                    'Реверсом'
+                ],
+                correct: 1,
+                explanation: 'У Quick Sort обирається опорний елемент, а процес перенесення менших значень ліворуч і більших праворуч називається розбиттям.'
+            },
+
+            /* ---------------- СЛАЙД 18: ТЕОРІЯ 10 — СОРТУВАННЯ В NUMPY (np.sort / arr.sort) ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-blue-800">Сортування в NumPy: <code class="font-mono">np.sort()</code> та <code class="font-mono">ndarray.sort()</code></h2>
+                            <span class="bg-blue-100 text-blue-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 10</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <!-- np.sort() -->
+                            <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-4 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xl sm:text-2xl font-black text-sky-950 font-mono">np.sort(arr)</h3>
+                                    <span class="bg-white border border-sky-400 text-sky-800 font-bold text-sm px-3 py-0.5 rounded-full">Не змінює початковий</span>
+                                </div>
+                                <p class="text-base sm:text-lg font-semibold text-slate-800">
+                                    Повертає <strong>новий</strong> відсортований масив, зберігаючи початковий. Для спадання використовують зріз <code class="font-mono font-black text-orange-700">[::-1]</code>.
+                                </p>
+                                <div class="code-window rounded-xl p-3 font-mono text-sm sm:text-base leading-relaxed overflow-x-auto">
+                                    <div><span class="py-kw">import</span> numpy <span class="py-kw">as</span> np</div>
+                                    <div>arr = np.random.randint(<span class="py-num">1</span>, <span class="py-num">100</span>, size=<span class="py-num">10</span>)</div>
+                                    <div><span class="py-fn">print</span>(<span class="py-str">"За зростанням:"</span>, np.<span class="py-fn">sort</span>(arr))</div>
+                                    <div><span class="py-fn">print</span>(<span class="py-str">"За спаданням:"</span>, np.<span class="py-fn">sort</span>(arr)[::-<span class="py-num">1</span>])</div>
+                                </div>
+                                <div class="result-window rounded-xl p-2.5 font-mono text-sm sm:text-base py-out overflow-x-auto">
+                                    <div>Початковий: [94 78  5 44 14 49 74 11 81 10]</div>
+                                    <div>Зростання:  [ 5 10 11 14 44 49 74 78 81 94]</div>
+                                    <div>Спадання:   [94 81 78 74 49 44 14 11 10  5]</div>
+                                </div>
+                            </div>
+
+                            <!-- ndarray.sort() -->
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xl sm:text-2xl font-black text-emerald-950 font-mono">arr.sort()</h3>
+                                    <span class="bg-white border border-emerald-400 text-emerald-800 font-bold text-sm px-3 py-0.5 rounded-full">Сортування «на місці»</span>
+                                </div>
+                                <p class="text-base sm:text-lg font-semibold text-slate-800">
+                                    Метод <code class="font-mono font-bold">ndarray.sort()</code> <strong>змінює сам початковий масив</strong>. Зручно, коли початковий порядок даних більше не потрібен.
+                                </p>
+                                <div class="code-window rounded-xl p-3 font-mono text-sm sm:text-base leading-relaxed overflow-x-auto">
+                                    <div><span class="py-kw">import</span> numpy <span class="py-kw">as</span> np</div>
+                                    <div>arr = np.random.randint(<span class="py-num">1</span>, <span class="py-num">100</span>, size=<span class="py-num">10</span>)</div>
+                                    <div><span class="py-fn">print</span>(<span class="py-str">"Початковий масив:"</span>, arr)</div>
+                                    <div>arr.<span class="py-fn">sort</span>()</div>
+                                    <div><span class="py-fn">print</span>(<span class="py-str">"Масив після сортування:"</span>, arr)</div>
+                                </div>
+                                <div class="result-window rounded-xl p-2.5 font-mono text-sm sm:text-base py-out overflow-x-auto">
+                                    <div>Початковий: [20 19 72 89  9 48 30 50 82  7]</div>
+                                    <div>Після:      [ 7  9 19 20 30 48 50 72 82 89]</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 19: ЗАВДАННЯ 8/12 (РЕДАКТОР PYTHON) ---------------- */
+            {
+                type: 'python',
+                taskNum: 8,
+                topicLabel: 'Функція np.sort() (код Python)',
+                prompt: 'У редакторі Python допиши команду, яка виведе новий відсортований за зростанням масив NumPy (не змінюючи початковий arr) за допомогою функції np.sort().',
+                setupLines: [
+                    'import numpy as np',
+                    'arr = np.array([94, 78, 5, 44, 14])',
+                    '# Виведи відсортований за зростанням масив через np.sort():'
+                ],
+                afterLines: [],
+                correctDisplay: 'print(np.sort(arr))',
+                expectedConsole: '[ 5 14 44 78 94]',
+                validate: (code) => {
+                    const norm = code.replace(/\s+/g, '');
+                    if (norm === 'print(np.sort(arr))') {
+                        return { ok: true, output: '[ 5 14 44 78 94]' };
+                    }
+                    if (norm === 'print(np.sort(arr)[::-1])') {
+                        return { ok: false, output: '[94 78 44 14  5] — це за спаданням, а потрібно за зростанням!' };
+                    }
+                    if (norm.includes('arr.sort()')) {
+                        return { ok: false, output: 'arr.sort() змінює початковий масив на місці. Використай функцію np.sort(arr)!' };
+                    }
+                    return { ok: false, output: 'Помилка! Очікувався виклик print(np.sort(arr)).' };
+                },
+                explanation: 'Функція np.sort(arr) повертає новий відсортований за зростанням масив NumPy, не змінюючи початковий arr.'
+            },
+
+            /* ---------------- СЛАЙД 20: ТЕОРІЯ 11 — ВСТАНОВЛЕННЯ NUMPY ТА TIMSORT ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-slate-900">Встановлення NumPy та алгоритм TimSort</h2>
+                            <span class="bg-amber-100 text-amber-950 font-black text-lg px-4 py-1 rounded-full">Теорія • 11</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                            <!-- Помилка ModuleNotFoundError -->
+                            <div class="lg:col-span-7 bg-rose-50 border-2 border-rose-400 rounded-2xl p-4 space-y-2.5">
+                                <div class="text-lg sm:text-xl font-black text-rose-900">
+                                    <i class="fa-solid fa-bug mr-2"></i>Якщо після запуску отримали помилку:
+                                </div>
+                                <div class="bg-white border-2 border-slate-400 rounded-xl p-3 font-mono text-xs sm:text-base text-rose-700 leading-relaxed overflow-x-auto">
+                                    <div>Traceback (most recent call last):</div>
+                                    <div>&nbsp;&nbsp;File "D:/Python/Тема 2/сортування.py", line 1</div>
+                                    <div>&nbsp;&nbsp;&nbsp;&nbsp;import numpy as np</div>
+                                    <div class="font-black">ModuleNotFoundError: No module named 'numpy'</div>
+                                </div>
+                                <p class="text-base sm:text-lg font-semibold text-slate-800">
+                                    Це означає, що Python не може знайти бібліотеку NumPy — її потрібно додатково встановити.
+                                </p>
+                            </div>
+
+                            <!-- Як встановити NumPy -->
+                            <div class="lg:col-span-5 bg-slate-100 border-2 border-slate-400 rounded-2xl p-4 flex flex-col justify-center space-y-3">
+                                <div class="text-lg sm:text-xl font-black text-slate-900">Як встановити бібліотеку NumPy:</div>
+                                <ul class="space-y-2 text-base sm:text-lg font-bold text-slate-800">
+                                    <li class="flex items-start gap-2"><span class="text-rose-600">▪</span>Відкрийте <strong>Командний рядок</strong> (Command Prompt, Terminal або PowerShell);</li>
+                                    <li class="flex items-start gap-2"><span class="text-rose-600">▪</span>Введіть команду:</li>
+                                </ul>
+                                <div class="bg-slate-900 text-emerald-400 font-mono font-black text-lg sm:text-2xl px-4 py-3 rounded-xl text-center">
+                                    py -m pip install numpy
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ПІДКАЗКА: TimSort (точно за Скріном 7) -->
+                        <div>
+                            <div class="tip-badge inline-block px-6 py-1 rounded-t-2xl">
+                                <span class="text-white font-black text-lg tracking-wider uppercase">ПІДКАЗКА • TIMSORT</span>
+                            </div>
+                            <div class="tip-box rounded-b-2xl rounded-tr-2xl p-4 text-base sm:text-xl font-semibold text-slate-900 leading-snug">
+                                Вбудована функція Python <code class="font-mono font-bold text-purple-800">sorted()</code> та метод <code class="font-mono font-bold text-orange-800">list.sort()</code> використовують гібридний алгоритм <strong class="text-orange-700">TimSort</strong> (розроблений <strong>Тімом Пітерсом</strong> спеціально для Python). Це стабільний та <strong>інтелектуальний</strong> алгоритм, який є комбінацією <strong class="text-sky-800">Merge Sort</strong> та <strong class="text-amber-700">Insertion Sort</strong>.
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 21: ЗАВДАННЯ 9/12 (ТЕСТ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 9,
+                topicLabel: 'Гібридний алгоритм TimSort',
+                question: 'Комбінацією яких двох класичних алгоритмів є гібридний алгоритм TimSort, що використовується у вбудованих функціях sorted() та list.sort() в Python?',
+                options: [
+                    'Bubble Sort та Quick Sort',
+                    'Selection Sort та Bubble Sort',
+                    'Merge Sort та Insertion Sort',
+                    'Quick Sort та Selection Sort'
+                ],
+                correct: 2,
+                explanation: 'TimSort, створений Тімом Пітерсом спеціально для Python, є стабільним гібридним алгоритмом, що поєднує Merge Sort та Insertion Sort.'
+            },
+
+            /* ---------------- СЛАЙД 22: ЗАВДАННЯ 10/12 (РЕДАКТОР PYTHON) ---------------- */
+            {
+                type: 'python',
+                taskNum: 10,
+                topicLabel: 'Сортування «на місці» (ndarray.sort)',
+                prompt: 'У редакторі Python допиши одну команду, щоб відсортувати масив NumPy arr «на місці» (змінивши сам масив arr) за допомогою методу sort().',
+                setupLines: [
+                    'import numpy as np',
+                    'arr = np.array([20, 19, 72, 89, 9])',
+                    '# Відсортуй масив arr «на місці»:'
+                ],
+                afterLines: [
+                    'print(arr)'
+                ],
+                correctDisplay: 'arr.sort()',
+                expectedConsole: '[ 9 19 20 72 89]',
+                validate: (code) => {
+                    const norm = code.replace(/\s+/g, '');
+                    if (norm === 'arr.sort()') {
+                        return { ok: true, output: '[ 9 19 20 72 89]' };
+                    }
+                    if (norm === 'np.sort(arr)') {
+                        return { ok: false, output: '[20 19 72 89  9] — np.sort(arr) не змінює початковий масив! Потрібен метод arr.sort().' };
+                    }
+                    return { ok: false, output: 'Помилка! Для сортування масиву на місці виклич метод arr.sort().' };
+                },
+                explanation: 'Метод ndarray.sort() (тобто arr.sort()) виконує сортування «на місці», змінюючи порядок елементів у самому масиві arr.'
+            },
+
+            /* ---------------- СЛАЙД 23: ТЕОРІЯ 12 — БАГАТОВИМІРНІ МАСИВИ ТА AXIS ---------------- */
+            {
+                type: 'theory',
+                onMount: () => selectAxisDemo('all'),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-blue-800">Багатовимірні масиви NumPy та параметр <code class="font-mono">axis</code></h2>
+                            <span class="bg-blue-100 text-blue-900 font-black text-lg px-4 py-1 rounded-full">Теорія • 12</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                            <!-- Схема axis=0 vs axis=1 -->
+                            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="scheme-card rounded-2xl p-3.5 text-center flex flex-col justify-center">
+                                    <div class="font-mono font-black text-xl text-sky-800 mb-1">axis=0</div>
+                                    <p class="text-sm sm:text-base font-bold text-slate-800">Сортування <strong>за стовпцями</strong> — кожен стовпець окремо зверху вниз ↓</p>
+                                </div>
+                                <div class="scheme-card rounded-2xl p-3.5 text-center flex flex-col justify-center">
+                                    <div class="font-mono font-black text-xl text-orange-700 mb-1">axis=1</div>
+                                    <p class="text-sm sm:text-base font-bold text-slate-800">Сортування <strong>за рядками</strong> — кожен рядок незалежно зліва направо →</p>
+                                </div>
+                            </div>
+                            <!-- Код двовимірного масиву -->
+                            <div class="lg:col-span-6 code-window rounded-2xl p-3 font-mono text-xs sm:text-base leading-relaxed overflow-x-auto flex flex-col justify-center">
+                                <div>arr = np.random.randint(<span class="py-num">10</span>, <span class="py-num">100</span>, size=(<span class="py-num">4</span>, <span class="py-num">4</span>))</div>
+                                <div>sorted_columns = np.<span class="py-fn">sort</span>(arr, axis=<span class="py-num">0</span>) <span class="py-cm"># за стовпцями</span></div>
+                                <div>sorted_rows = np.<span class="py-fn">sort</span>(arr, axis=<span class="py-num">1</span>)    <span class="py-cm"># за рядками</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Точна таблиця «Приклад сортування масивів» (Скрін 8) з інтерактивним підсвічуванням -->
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="bg-orange-300 text-slate-900 font-black text-base sm:text-lg px-4 py-1 rounded-t-xl">Приклад сортування масивів</span>
+                                <div class="flex flex-wrap gap-2 text-sm font-black">
+                                    <button onclick="selectAxisDemo('all')" id="ax-all" class="px-3 py-1 rounded-lg border-2">Усі три</button>
+                                    <button onclick="selectAxisDemo('row')" id="ax-row" class="px-3 py-1 rounded-lg border-2">Підсвітити рядки (axis=1)</button>
+                                    <button onclick="selectAxisDemo('col')" id="ax-col" class="px-3 py-1 rounded-lg border-2">Підсвітити стовпці (axis=0)</button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full textbook-table border-collapse text-center font-mono text-sm sm:text-lg font-bold">
+                                    <thead>
+                                        <tr class="font-sans">
+                                            <th class="p-2.5">Заданий масив</th>
+                                            <th class="p-2.5">Сортування за рядками (<em>axis=1</em>)</th>
+                                            <th class="p-2.5">Сортування за стовпцями (<em>axis=0</em>)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="matrix-table-body" class="bg-white"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 24: ЗАВДАННЯ 11/12 (ТЕСТ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 11,
+                topicLabel: 'Параметр axis у 2D-масивах NumPy',
+                question: 'Яке значення параметра axis у функції np.sort() потрібно вказати, щоб кожен стовпець двовимірного масиву впорядкувався окремо від верхнього до нижнього значення?',
+                options: [
+                    'axis=1',
+                    'axis=0',
+                    'reverse=True',
+                    'size=(4, 4)'
+                ],
+                correct: 1,
+                explanation: 'У функції np.sort() параметр axis=0 відповідає за сортування за стовпцями (зверху вниз), а axis=1 — за рядками (зліва направо).'
+            },
+
+            /* ---------------- СЛАЙД 25: ЗАВДАННЯ 12/12 (РЕДАКТОР PYTHON) ---------------- */
+            {
+                type: 'python',
+                taskNum: 12,
+                topicLabel: 'Сортування за рядками (axis=1)',
+                prompt: 'У редакторі Python допиши рядок коду, щоб створити змінну sorted_rows із масивом arr, відсортованим за рядками (використай np.sort та параметр axis).',
+                setupLines: [
+                    'import numpy as np',
+                    'arr = np.array([[45, 72, 11, 90], [33, 81, 56, 19]])',
+                    '# Створи змінну sorted_rows, відсортувавши arr за рядками:'
+                ],
+                afterLines: [
+                    'print(sorted_rows)'
+                ],
+                correctDisplay: 'sorted_rows = np.sort(arr, axis=1)',
+                expectedConsole: '[[11 45 72 90] [19 33 56 81]]',
+                validate: (code) => {
+                    const norm = code.replace(/\s+/g, '');
+                    if (norm === 'sorted_rows=np.sort(arr,axis=1)') {
+                        return { ok: true, output: '[[11 45 72 90]\n [19 33 56 81]]' };
+                    }
+                    if (norm === 'sorted_rows=np.sort(arr,axis=0)') {
+                        return { ok: false, output: 'axis=0 сортує за стовпцями! Для сортування за рядками вкажи axis=1.' };
+                    }
+                    return { ok: false, output: 'Помилка! Очікувалось: sorted_rows = np.sort(arr, axis=1).' };
+                },
+                explanation: 'Щоб впорядкувати кожен рядок двовимірного масиву незалежно від інших, викликають sorted_rows = np.sort(arr, axis=1).'
+            },
+
+            /* ---------------- СЛАЙД 26: ФІНАЛЬНИЙ ПІДСУМОК ТА СЕРТИФІКАТ ---------------- */
+            {
+                type: 'summary',
+                render: () => buildSummarySlide()
+            }
+        ];
+
+        /* =========================================================================
+           5. РЕНДЕРИНГ ПОТОЧНОГО СЛАЙДА
+           ========================================================================= */
+        function renderCurrentSlide() {
+            stopAutoPlay();
+
+            const slide = slides[state.currentSlide];
+            const container = document.getElementById('slide-container');
+            const total = slides.length;
+
+            // Оновлюємо шапку та лінію прогресу
+            document.getElementById('slide-counter').textContent = `Слайд ${state.currentSlide + 1} / ${total}`;
+            document.getElementById('score-val').textContent = state.score;
+            const pct = Math.round(((state.currentSlide + 1) / total) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            if (state.firstName && state.lastName) {
+                const nameEl = document.getElementById('header-student-name');
+                nameEl.textContent = `Учень / учениця: ${state.firstName} ${state.lastName}`;
+                nameEl.classList.remove('hidden');
+            }
+
+            if (slide.type === 'choice') {
+                container.innerHTML = renderChoiceSlide(slide);
+            } else if (slide.type === 'python') {
+                container.innerHTML = renderPythonSlide(slide);
+            } else {
+                container.innerHTML = slide.render();
+            }
+
+            document.getElementById('slide-viewport').scrollTop = 0;
+
+            if (typeof slide.onMount === 'function') {
+                slide.onMount();
+            }
+
+            updateFooterControls();
+            scheduleFit();
+        }
+
+        /* =========================================================================
+           6. ШАБЛОН СЛАЙДА-ТЕСТУ (1 СПРОБА, МИТТЄВЕ ПОЯСНЕННЯ)
+           ========================================================================= */
+        function renderChoiceSlide(slide) {
+            const formattedQ = escapeHtml(slide.question).replace(/\n/g, '<br>');
+            return `
+                <div class="slide-card rounded-3xl p-6 sm:p-10 space-y-6 border-rose-300">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-rose-100 pb-4">
+                        <span class="bg-rose-600 text-white font-black text-lg sm:text-xl px-5 py-1.5 rounded-2xl shadow-sm">
+                            <i class="fa-solid fa-circle-question mr-2"></i>Завдання ${slide.taskNum} із 12
+                        </span>
+                        <span class="bg-amber-100 text-amber-950 font-extrabold text-base sm:text-lg px-4 py-1.5 rounded-full border border-amber-300">
+                            +1 бал за правильну відповідь (1 спроба)
+                        </span>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-snug">
+                        ${formattedQ}
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="choice-grid">
+                        ${slide.options.map((opt, idx) => `
+                            <button id="opt-${idx}" onclick="submitChoice(${idx})"
+                                    class="btn-interactive text-left bg-slate-50 hover:bg-orange-50 border-3 border-slate-300 hover:border-orange-400 rounded-2xl p-5 text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-4 shadow-sm">
+                                <span class="w-11 h-11 rounded-xl bg-white border-2 border-slate-300 text-slate-800 font-black flex items-center justify-center shrink-0 text-xl">
+                                    ${String.fromCharCode(65 + idx)}
+                                </span>
+                                <span class="leading-snug">${escapeHtml(opt)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="task-feedback" class="hidden rounded-2xl p-5 sm:p-6 space-y-2 text-lg sm:text-2xl font-bold"></div>
+                </div>
+            `;
+        }
+
+        function submitChoice(selectedIdx) {
+            if (state.answeredSlides[state.currentSlide]) return;
+
+            const slide = slides[state.currentSlide];
+            const isCorrect = selectedIdx === slide.correct;
+
+            state.answeredSlides[state.currentSlide] = {
+                isCorrect,
+                topicLabel: slide.topicLabel
+            };
+
+            if (isCorrect) {
+                state.score += 1;
+                document.getElementById('score-val').textContent = state.score;
+            }
+
+            slide.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-orange-50', 'hover:border-orange-400');
+
+                if (idx === slide.correct) {
+                    btn.className = 'text-left bg-emerald-100 border-4 border-emerald-500 rounded-2xl p-5 text-xl sm:text-2xl font-black text-emerald-950 flex items-center gap-4 shadow';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'text-left bg-rose-100 border-4 border-rose-500 rounded-2xl p-5 text-xl sm:text-2xl font-bold text-rose-950 flex items-center gap-4 opacity-95';
+                } else {
+                    btn.className = 'text-left bg-slate-100 border-2 border-slate-200 rounded-2xl p-5 text-xl sm:text-2xl font-bold text-slate-400 flex items-center gap-4 opacity-60';
+                }
+            });
+
+            const fb = document.getElementById('task-feedback');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                fb.className = 'bg-emerald-50 border-3 border-emerald-500 text-emerald-950 rounded-2xl p-5 sm:p-6 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-emerald-700">
+                        <i class="fa-solid fa-circle-check mr-2"></i>Правильно! Нараховано +1 бал!
+                    </div>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            } else {
+                fb.className = 'bg-rose-50 border-3 border-rose-500 text-rose-950 rounded-2xl p-5 sm:p-6 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-rose-700">
+                        <i class="fa-solid fa-circle-xmark mr-2"></i>Неправильно. Бал не нараховано (0 балів).
+                    </div>
+                    <p class="text-emerald-900 bg-emerald-100 border border-emerald-400 rounded-xl px-4 py-2">
+                        <strong>Правильна відповідь:</strong> ${escapeHtml(slide.options[slide.correct])}
+                    </p>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            }
+
+            updateFooterControls();
+            scheduleFit();
+        }
+
+        /* =========================================================================
+           7. ШАБЛОН СЛАЙДА З ОНЛАЙН-РЕДАКТОРОМ PYTHON (1 СПРОБА)
+           ========================================================================= */
+        function renderPythonSlide(slide) {
+            const setupCount = slide.setupLines.length;
+            const inputLineNum = setupCount + 1;
+
+            return `
+                <div class="slide-card rounded-3xl p-5 sm:p-9 space-y-5 border-indigo-400">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-indigo-100 pb-3">
+                        <span class="bg-indigo-600 text-white font-black text-lg sm:text-xl px-5 py-1.5 rounded-2xl shadow-sm">
+                            <i class="fa-brands fa-python mr-2"></i>Практичне завдання ${slide.taskNum} із 12
+                        </span>
+                        <span class="bg-amber-100 text-amber-950 font-extrabold text-base sm:text-lg px-4 py-1.5 rounded-full border border-amber-300">
+                            Онлайн-редактор Python • +1 бал (1 спроба)
+                        </span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 leading-snug">
+                        ${escapeHtml(slide.prompt)}
+                    </h2>
+
+                    <div class="py-ide rounded-2xl overflow-hidden text-slate-100 font-mono">
+                        <div class="bg-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span>
+                                <span class="w-3.5 h-3.5 rounded-full bg-amber-400"></span>
+                                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>
+                                <span class="ml-2 text-sm sm:text-base font-bold text-sky-300">sorting.py — Python 3</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-sm">
+                                <span class="text-slate-400 hidden sm:inline mr-1">Вставити:</span>
+                                <button type="button" onclick="insertSnippet('print()')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold text-amber-300">print()</button>
+                                <button type="button" onclick="insertSnippet('np.sort()')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold text-sky-300">np.sort()</button>
+                                <button type="button" onclick="insertSnippet('()')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold text-emerald-300">( )</button>
+                                <button type="button" onclick="insertSnippet('=')" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold text-purple-300">=</button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 space-y-2.5 text-base sm:text-xl overflow-x-auto">
+                            ${slide.setupLines.map((line, i) => `
+                                <div class="flex items-start gap-4">
+                                    <span class="text-slate-500 select-none w-6 text-right shrink-0">${i + 1}</span>
+                                    <span class="${line.trim().startsWith('#') ? 'text-slate-400 italic' : 'text-sky-200'}">${escapeHtml(line)}</span>
+                                </div>
+                            `).join('')}
+
+                            <div class="flex items-center gap-4">
+                                <span class="text-amber-400 font-black select-none w-6 text-right shrink-0">${inputLineNum}</span>
+                                <input id="py-code-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                                       onkeydown="if(event.key==='Enter'){ runPythonTask(); }"
+                                       class="py-ide-input w-full rounded-xl px-4 py-2.5 text-lg sm:text-2xl font-mono">
+                            </div>
+
+                            ${slide.afterLines.map((line, i) => `
+                                <div class="flex items-start gap-4">
+                                    <span class="text-slate-500 select-none w-6 text-right shrink-0">${inputLineNum + i + 1}</span>
+                                    <span class="text-purple-300">${escapeHtml(line)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="bg-slate-950 px-4 sm:px-5 py-3.5 border-t border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="text-base sm:text-xl flex-1">
+                                <span class="text-slate-400 font-bold">Консоль &gt;&gt;&gt; </span>
+                                <span id="py-console-out" class="text-slate-400">Натисни «Запустити і перевірити»</span>
+                            </div>
+                            <button id="py-run-btn" onclick="runPythonTask()"
+                                    class="btn-interactive bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-sans font-black text-lg sm:text-xl px-6 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 shrink-0">
+                                <i class="fa-solid fa-play"></i>Запустити і перевірити
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="py-empty-warn" class="hidden bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg px-4 py-2 rounded-xl">
+                        <i class="fa-solid fa-keyboard mr-2"></i>Спочатку напиши рядок коду Python у полі редактора!
+                    </div>
+
+                    <div id="task-feedback" class="hidden rounded-2xl p-5 space-y-2 text-lg sm:text-2xl font-bold"></div>
+                </div>
+            `;
+        }
+
+        function insertSnippet(snippet) {
+            const inp = document.getElementById('py-code-input');
+            if (!inp || inp.disabled) return;
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            inp.value = inp.value.slice(0, start) + snippet + inp.value.slice(end);
+            inp.focus();
+            const cursorOffset = snippet.endsWith('()') ? snippet.length - 1 : snippet.length;
+            inp.setSelectionRange(start + cursorOffset, start + cursorOffset);
+        }
+
+        function runPythonTask() {
+            if (state.answeredSlides[state.currentSlide]) return;
+
+            const inp = document.getElementById('py-code-input');
+            const warn = document.getElementById('py-empty-warn');
+            const code = inp.value.trim();
+
+            if (!code) {
+                warn.classList.remove('hidden');
+                scheduleFit();
+                inp.focus();
+                return;
+            }
+            warn.classList.add('hidden');
+
+            const slide = slides[state.currentSlide];
+            const res = slide.validate(code);
+
+            state.answeredSlides[state.currentSlide] = {
+                isCorrect: res.ok,
+                topicLabel: slide.topicLabel
+            };
+
+            inp.disabled = true;
+            document.getElementById('py-run-btn').disabled = true;
+
+            const consoleOut = document.getElementById('py-console-out');
+            const fb = document.getElementById('task-feedback');
+            fb.classList.remove('hidden');
+
+            if (res.ok) {
+                state.score += 1;
+                document.getElementById('score-val').textContent = state.score;
+                consoleOut.className = 'text-emerald-400 font-bold';
+                consoleOut.textContent = res.output;
+
+                fb.className = 'bg-emerald-50 border-3 border-emerald-500 text-emerald-950 rounded-2xl p-5 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-emerald-700">
+                        <i class="fa-solid fa-circle-check mr-2"></i>Код виконано успішно! +1 бал!
+                    </div>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            } else {
+                consoleOut.className = 'text-rose-400 font-bold';
+                consoleOut.textContent = res.output;
+
+                fb.className = 'bg-rose-50 border-3 border-rose-500 text-rose-950 rounded-2xl p-5 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-rose-700">
+                        <i class="fa-solid fa-circle-xmark mr-2"></i>Код містить помилку. Бал не нараховано (0 балів).
+                    </div>
+                    <p class="text-emerald-950 bg-emerald-100 border border-emerald-400 rounded-xl px-4 py-2">
+                        <strong>Правильний код:</strong> <code class="font-mono font-black">${escapeHtml(slide.correctDisplay)}</code>
+                        &nbsp;→&nbsp; <span class="font-mono text-indigo-800">${escapeHtml(slide.expectedConsole)}</span>
+                    </p>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            }
+
+            updateFooterControls();
+            scheduleFit();
+        }
+
+        /* =========================================================================
+           8. ІНТЕРАКТИВНІ ВІЗУАЛІЗАТОРИ НА ТЕОРЕТИЧНИХ СЛАЙДАХ
+           ========================================================================= */
+
+        // 8.1. Журнал оцінок (Слайд 5)
+        function renderMarksDemo(mode) {
+            const orig = [12, 7, 9, 10, 8];
+            const data = mode === 'asc' ? [7, 8, 9, 10, 12] : (mode === 'desc' ? [12, 10, 9, 8, 7] : orig);
+            ['orig', 'asc', 'desc'].forEach(m => {
+                const b = document.getElementById('mbtn-' + m);
+                if (!b) return;
+                b.className = m === mode
+                    ? 'btn-interactive bg-sky-600 text-white border-2 border-sky-700 font-black text-base sm:text-lg px-4 py-2 rounded-xl shadow'
+                    : 'btn-interactive bg-white text-sky-900 border-2 border-sky-300 font-black text-base sm:text-lg px-4 py-2 rounded-xl';
+            });
+            const box = document.getElementById('marks-demo-bars');
+            if (!box) return;
+            box.innerHTML = data.map(v => {
+                const h = Math.round((v / 12) * 100);
+                const col = v === 12 ? 'bg-emerald-500' : (v === 7 ? 'bg-amber-500' : 'bg-sky-500');
+                return `
+                    <div class="flex flex-col items-center justify-end h-full w-11">
+                        <span class="font-mono font-black text-sm text-slate-800">${v}</span>
+                        <div class="${col} w-full rounded-t-lg transition-all duration-300" style="height:${h}%"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 8.2. Bubble Sort (Слайд 7)
+        function renderBubbleStep() {
+            const st = bubbleSteps[bubbleIdx];
+            const n = st.arr.length;
+            const lockedFrom = n - st.sortedCount;
+            const counter = document.getElementById('bubble-step-counter');
+            const frame = document.getElementById('bubble-frame');
+            const bars = document.getElementById('bubble-bars');
+            const desc = document.getElementById('bubble-desc');
+            if (!frame) return;
+
+            counter.textContent = `Крок ${bubbleIdx} / ${bubbleSteps.length - 1}`;
+            desc.textContent = st.text;
+
+            frame.innerHTML = st.arr.map((v, i) => {
+                const isPair = st.pair.includes(i);
+                const isLocked = i >= lockedFrom;
+                let cls = 'border-2 border-transparent text-slate-800 bg-slate-50';
+                if (isPair) cls = 'border-3 border-rose-600 bg-rose-100 text-rose-950 scale-110 shadow';
+                else if (isLocked) cls = 'border-3 border-slate-800 bg-slate-200 text-slate-950';
+                return `<div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl font-mono font-black text-xl sm:text-2xl flex items-center justify-center transition ${cls}">${v}</div>`;
+            }).join('');
+
+            bars.innerHTML = st.arr.map((v, i) => {
+                const isPair = st.pair.includes(i);
+                const isLocked = i >= lockedFrom;
+                const h = Math.round((v / 8) * 100);
+                const bg = isPair ? 'bg-rose-500' : (isLocked ? 'bg-slate-800' : 'bg-sky-500');
+                return `
+                    <div class="flex flex-col items-center justify-end h-full w-7 sm:w-9">
+                        <span class="font-mono font-bold text-xs text-slate-700">${v}</span>
+                        <div class="${bg} w-full rounded-t-md transition-all duration-200" style="height:${h}%"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function stepBubble(d) {
+            bubbleIdx = Math.max(0, Math.min(bubbleSteps.length - 1, bubbleIdx + d));
+            renderBubbleStep();
+        }
+        function resetBubble() { stopAutoPlay(); bubbleIdx = 0; renderBubbleStep(); updateAutoBtn('bubble-auto-btn', false); }
+        function toggleBubbleAuto() {
+            if (activeAutoTimer) { stopAutoPlay(); updateAutoBtn('bubble-auto-btn', false); return; }
+            if (bubbleIdx >= bubbleSteps.length - 1) bubbleIdx = 0;
+            updateAutoBtn('bubble-auto-btn', true);
+            activeAutoTimer = setInterval(() => {
+                if (bubbleIdx < bubbleSteps.length - 1) { bubbleIdx++; renderBubbleStep(); }
+                else { stopAutoPlay(); updateAutoBtn('bubble-auto-btn', false); }
+            }, 650);
+        }
+
+        // 8.3. Selection Sort (Слайд 9)
+        function renderSelectionStep() {
+            const st = selectionSteps[selectionIdx];
+            const counter = document.getElementById('sel-step-counter');
+            const frame = document.getElementById('sel-frame');
+            const bars = document.getElementById('sel-bars');
+            const desc = document.getElementById('sel-desc');
+            if (!frame) return;
+
+            counter.textContent = `Крок ${selectionIdx} / ${selectionSteps.length - 1}`;
+            desc.textContent = st.text;
+
+            let html = '<div class="flex items-center gap-2 sm:gap-3">';
+            st.arr.forEach((v, i) => {
+                if (i === st.sorted) {
+                    html += `
+                        <div class="flex flex-col items-center mx-1">
+                            <div class="w-1 h-16 bg-slate-600 rounded-full"></div>
+                            <div class="flex gap-1 text-[10px] sm:text-xs font-black tracking-tight mt-0.5">
+                                <span class="text-sky-700">SORTED</span>
+                                <span class="text-slate-400">|</span>
+                                <span class="text-amber-700">UNSORTED</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                const isMin = i === st.minIdx;
+                const isScan = i === st.scanIdx;
+                const isSorted = i < st.sorted;
+                let circleCls = 'bg-slate-50 border-2 border-slate-300 text-slate-900';
+                if (isMin) circleCls = 'bg-lime-300 border-3 border-lime-700 text-slate-950 scale-110 shadow';
+                else if (isScan) circleCls = 'bg-amber-200 border-3 border-amber-500 text-slate-950';
+                else if (isSorted) circleCls = 'bg-sky-100 border-2 border-sky-500 text-sky-950';
+
+                html += `
+                    <div class="flex flex-col items-center">
+                        <span class="text-xs font-black h-5 ${isMin ? 'text-lime-800' : 'text-transparent'}">MIN ↓</span>
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full font-mono font-black text-xl sm:text-2xl flex items-center justify-center transition ${circleCls}">${v}</div>
+                    </div>
+                `;
+            });
+            if (st.sorted === st.arr.length) {
+                html += `<div class="w-1 h-16 bg-emerald-600 rounded-full mx-1"></div>`;
+            }
+            html += '</div>';
+            frame.innerHTML = html;
+
+            bars.innerHTML = st.arr.map((v, i) => {
+                const h = Math.round((v / 6) * 100);
+                const bg = i === st.minIdx ? 'bg-lime-500' : (i < st.sorted ? 'bg-sky-600' : (i === st.scanIdx ? 'bg-amber-400' : 'bg-slate-400'));
+                return `
+                    <div class="flex flex-col items-center justify-end h-full w-9 sm:w-11">
+                        <span class="font-mono font-bold text-xs text-slate-700">${v}</span>
+                        <div class="${bg} w-full rounded-t-md transition-all duration-200" style="height:${h}%"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+        function stepSelection(d) {
+            selectionIdx = Math.max(0, Math.min(selectionSteps.length - 1, selectionIdx + d));
+            renderSelectionStep();
+        }
+        function resetSelection() { stopAutoPlay(); selectionIdx = 0; renderSelectionStep(); updateAutoBtn('sel-auto-btn', false); }
+        function toggleSelectionAuto() {
+            if (activeAutoTimer) { stopAutoPlay(); updateAutoBtn('sel-auto-btn', false); return; }
+            if (selectionIdx >= selectionSteps.length - 1) selectionIdx = 0;
+            updateAutoBtn('sel-auto-btn', true);
+            activeAutoTimer = setInterval(() => {
+                if (selectionIdx < selectionSteps.length - 1) { selectionIdx++; renderSelectionStep(); }
+                else { stopAutoPlay(); updateAutoBtn('sel-auto-btn', false); }
+            }, 700);
+        }
+
+        // 8.4. Merge Sort (Слайд 12)
+        function renderMergeStep() {
+            const st = mergeSteps[mergeIdx];
+            const counter = document.getElementById('merge-step-counter');
+            const frame = document.getElementById('merge-frame');
+            const tree = document.getElementById('merge-tree');
+            const desc = document.getElementById('merge-desc');
+            if (!frame) return;
+
+            counter.textContent = `Крок ${mergeIdx} / ${mergeSteps.length - 1} • ${st.phase}`;
+            desc.textContent = st.text;
+
+            const renderGroupRow = (groups, isResult) => groups.map(g => `
+                <div class="inline-flex border-2 ${isResult ? 'border-emerald-600 bg-emerald-50' : 'border-slate-700 bg-white'} rounded-xl overflow-hidden shadow-sm">
+                    ${g.map(v => {
+                        const isRed = st.redItems.includes(v);
+                        return `<span class="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center font-mono font-black text-lg sm:text-xl border-r last:border-r-0 ${isRed ? 'bg-rose-100 text-rose-700 ring-2 ring-inset ring-rose-500' : 'text-slate-900'}">${v}</span>`;
+                    }).join('')}
+                </div>
+            `).join('');
+
+            frame.innerHTML = `
+                ${st.topGroups.length ? `<div class="flex flex-wrap justify-center gap-2 sm:gap-3">${renderGroupRow(st.topGroups, false)}</div>` : ''}
+                ${st.bottomGroups.length ? `<div class="flex flex-wrap justify-center gap-2 sm:gap-3">${renderGroupRow(st.bottomGroups, true)}</div>` : ''}
+            `;
+
+            const levels = [
+                { lvl: 0, label: 'Початок:', text: '[6 5 3 1 8 7 2 4]' },
+                { lvl: 1, label: 'Розбиття 1:', text: '[6 5 3 1]   [8 7 2 4]' },
+                { lvl: 2, label: 'Розбиття 2:', text: '[6 5]  [3 1]  [8 7]  [2 4]' },
+                { lvl: 3, label: 'Окремі:', text: '[6] [5] [3] [1] [8] [7] [2] [4]' },
+                { lvl: 4, label: 'Злиття пар:', text: '[5 6]  [1 3]  [7 8]  [2 4]' },
+                { lvl: 5, label: 'Злиття 4-ок:', text: '[1 3 5 6]   [2 4 7 8]' },
+                { lvl: 6, label: 'Результат:', text: '[1 2 3 4 5 6 7 8]' }
+            ];
+            tree.innerHTML = levels.map(row => `
+                <div class="flex items-center justify-between px-3 py-1 rounded-lg transition ${row.lvl === st.level ? 'bg-amber-100 border-2 border-orange-500 text-slate-950 font-black' : (row.lvl < st.level ? 'text-slate-600' : 'text-slate-300')}">
+                    <span class="font-sans text-xs sm:text-sm w-28 text-left">${row.label}</span>
+                    <span class="flex-1 text-center">${row.text}</span>
+                </div>
+            `).join('');
+        }
+        function stepMerge(d) {
+            mergeIdx = Math.max(0, Math.min(mergeSteps.length - 1, mergeIdx + d));
+            renderMergeStep();
+        }
+        function resetMerge() { stopAutoPlay(); mergeIdx = 0; renderMergeStep(); updateAutoBtn('merge-auto-btn', false); }
+        function toggleMergeAuto() {
+            if (activeAutoTimer) { stopAutoPlay(); updateAutoBtn('merge-auto-btn', false); return; }
+            if (mergeIdx >= mergeSteps.length - 1) mergeIdx = 0;
+            updateAutoBtn('merge-auto-btn', true);
+            activeAutoTimer = setInterval(() => {
+                if (mergeIdx < mergeSteps.length - 1) { mergeIdx++; renderMergeStep(); }
+                else { stopAutoPlay(); updateAutoBtn('merge-auto-btn', false); }
+            }, 900);
+        }
+
+        // 8.5. Insertion Sort (Слайд 14)
+        function renderInsertionStep() {
+            const st = insertionSteps[insertionIdx];
+            const counter = document.getElementById('ins-step-counter');
+            const frame = document.getElementById('ins-frame');
+            const desc = document.getElementById('ins-desc');
+            if (!frame) return;
+
+            counter.textContent = `Крок ${insertionIdx} / ${insertionSteps.length - 1}`;
+            desc.textContent = st.text;
+
+            // Верхній ряд (піднятий елемент у червоній рамці — точно як у Скріні 5)
+            const topRow = st.row.map((_, i) => {
+                if (st.lifted !== null && i === st.liftedCol) {
+                    return `<div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl border-3 border-rose-600 bg-rose-100 text-rose-800 font-mono font-black text-xl sm:text-2xl flex items-center justify-center shadow-md">${st.lifted}</div>`;
+                }
+                return `<div class="w-11 h-11 sm:w-14 sm:h-14"></div>`;
+            }).join('');
+
+            // Нижній ряд (масив із впорядкованим префіксом у темній рамці)
+            const bottomRow = st.row.map((v, i) => {
+                if (v === null) {
+                    return `<div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl border-2 border-dashed border-rose-400 bg-rose-50/40"></div>`;
+                }
+                const isInserted = i === st.insertedIdx;
+                const isSorted = i <= st.sortedEnd;
+                let cls = 'border-2 border-slate-200 bg-slate-50 text-slate-600';
+                if (isInserted) cls = 'border-3 border-rose-600 bg-rose-100 text-rose-900 scale-105 shadow';
+                else if (isSorted) cls = 'border-3 border-slate-800 bg-white text-slate-950 font-black';
+                return `<div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl font-mono font-black text-xl sm:text-2xl flex items-center justify-center transition ${cls}">${v}</div>`;
+            }).join('');
+
+            frame.innerHTML = `
+                <div class="flex justify-center gap-2 sm:gap-3">${topRow}</div>
+                <div class="flex justify-center gap-2 sm:gap-3">${bottomRow}</div>
+            `;
+        }
+        function stepInsertion(d) {
+            insertionIdx = Math.max(0, Math.min(insertionSteps.length - 1, insertionIdx + d));
+            renderInsertionStep();
+        }
+        function resetInsertion() { stopAutoPlay(); insertionIdx = 0; renderInsertionStep(); updateAutoBtn('ins-auto-btn', false); }
+        function toggleInsertionAuto() {
+            if (activeAutoTimer) { stopAutoPlay(); updateAutoBtn('ins-auto-btn', false); return; }
+            if (insertionIdx >= insertionSteps.length - 1) insertionIdx = 0;
+            updateAutoBtn('ins-auto-btn', true);
+            activeAutoTimer = setInterval(() => {
+                if (insertionIdx < insertionSteps.length - 1) { insertionIdx++; renderInsertionStep(); }
+                else { stopAutoPlay(); updateAutoBtn('ins-auto-btn', false); }
+            }, 800);
+        }
+
+        // 8.6. Quick Sort (Слайд 16)
+        function renderQuickStep() {
+            const st = quickSteps[quickIdx];
+            const counter = document.getElementById('quick-step-counter');
+            const frame = document.getElementById('quick-frame');
+            const desc = document.getElementById('quick-desc');
+            if (!frame) return;
+
+            counter.textContent = `Крок ${quickIdx} / ${quickSteps.length - 1}`;
+            desc.textContent = st.text;
+
+            frame.innerHTML = st.arr.map((v, i) => {
+                const isPivot = i === st.pivotIdx;
+                const isRed = st.red.includes(i);
+                const isLocked = st.locked.includes(i);
+                let cls = 'border-2 border-slate-300 bg-slate-50 text-slate-800';
+                if (isPivot && isRed) cls = 'border-3 border-rose-500 bg-slate-900 text-white scale-110 shadow';
+                else if (isPivot) cls = 'border-3 border-slate-900 bg-slate-900 text-white scale-110 shadow';
+                else if (isRed) cls = 'border-3 border-rose-600 bg-rose-100 text-rose-900 scale-105 shadow';
+                else if (isLocked) cls = 'border-3 border-slate-800 bg-slate-200 text-slate-950';
+                return `<div class="w-11 h-11 sm:w-14 sm:h-14 rounded-xl font-mono font-black text-xl sm:text-2xl flex items-center justify-center transition ${cls}">${v}</div>`;
+            }).join('');
+        }
+        function stepQuick(d) {
+            quickIdx = Math.max(0, Math.min(quickSteps.length - 1, quickIdx + d));
+            renderQuickStep();
+        }
+        function resetQuick() { stopAutoPlay(); quickIdx = 0; renderQuickStep(); updateAutoBtn('quick-auto-btn', false); }
+        function toggleQuickAuto() {
+            if (activeAutoTimer) { stopAutoPlay(); updateAutoBtn('quick-auto-btn', false); return; }
+            if (quickIdx >= quickSteps.length - 1) quickIdx = 0;
+            updateAutoBtn('quick-auto-btn', true);
+            activeAutoTimer = setInterval(() => {
+                if (quickIdx < quickSteps.length - 1) { quickIdx++; renderQuickStep(); }
+                else { stopAutoPlay(); updateAutoBtn('quick-auto-btn', false); }
+            }, 950);
+        }
+
+        function updateAutoBtn(id, playing) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.innerHTML = playing
+                ? '<i class="fa-solid fa-pause mr-1"></i>Пауза'
+                : '<i class="fa-solid fa-play mr-1"></i>Авто';
+        }
+
+        // 8.7. Інтерактивна таблиця 4×4 (Слайд 23, Скрін 8)
+        function selectAxisDemo(mode) {
+            ['all', 'row', 'col'].forEach(m => {
+                const b = document.getElementById('ax-' + m);
+                if (!b) return;
+                b.className = m === mode
+                    ? 'bg-blue-600 text-white border-2 border-blue-700 px-3 py-1 rounded-lg shadow-sm'
+                    : 'bg-white text-slate-800 border-2 border-slate-300 px-3 py-1 rounded-lg hover:bg-slate-50';
+            });
+            const tbody = document.getElementById('matrix-table-body');
+            if (!tbody) return;
+
+            const fmtRow = (row, rIdx, colType) => {
+                const open = rIdx === 0 ? '[[' : '[';
+                const close = rIdx === 3 ? ']]' : ']';
+                const nums = row.map((n, cIdx) => {
+                    let hi = '';
+                    if (mode === 'row' && colType === 'row' && rIdx === 0) hi = 'bg-orange-200 text-orange-950 px-1 rounded';
+                    if (mode === 'col' && colType === 'col' && cIdx === 0) hi = 'bg-sky-200 text-sky-950 px-1 rounded';
+                    return `<span class="${hi}">${n}</span>`;
+                }).join(' ');
+                return `${open}${nums}${close}`;
+            };
+
+            tbody.innerHTML = [0, 1, 2, 3].map(r => `
+                <tr>
+                    <td class="p-2 ${mode !== 'all' ? 'opacity-75' : ''}">${fmtRow(matrixBase[r], r, 'base')}</td>
+                    <td class="p-2 ${mode === 'row' ? 'bg-orange-50' : (mode === 'col' ? 'opacity-50' : '')}">${fmtRow(matrixAxis1[r], r, 'row')}</td>
+                    <td class="p-2 ${mode === 'col' ? 'bg-sky-50' : (mode === 'row' ? 'opacity-50' : '')}">${fmtRow(matrixAxis0[r], r, 'col')}</td>
+                </tr>
+            `).join('');
+        }
+
+        /* =========================================================================
+           9. ФІНАЛЬНИЙ СЛАЙД: ПІДСУМОК УРОКУ, РЕЗУЛЬТАТ І РЕКОМЕНДАЦІЇ
+           ========================================================================= */
+        function buildSummarySlide() {
+            const fullName = `${state.firstName} ${state.lastName}`.trim() || 'Учень';
+            const score = state.score;
+
+            const mistakes = Object.values(state.answeredSlides)
+                .filter(a => !a.isCorrect)
+                .map(a => a.topicLabel);
+
+            let levelTitle = '';
+            let levelColor = '';
+            let wishText = '';
+
+            if (score >= 10) {
+                levelTitle = 'Високий рівень';
+                levelColor = 'bg-emerald-100 text-emerald-900 border-emerald-500';
+                wishText = `Чудова робота, ${state.firstName}! Ти впевнено розумієш класичні алгоритми сортування (Bubble, Selection, Merge, Insertion, Quick, TimSort) та вмієш впорядковувати масиви Python і NumPy!`;
+            } else if (score >= 7) {
+                levelTitle = 'Достатній рівень';
+                levelColor = 'bg-sky-100 text-sky-900 border-sky-500';
+                wishText = `Гарний результат, ${state.firstName}! Ти добре засвоїв(ла) тему. Повтори кілька пунктів із рекомендацій нижче — і легко вийдеш на 12 балів!`;
+            } else if (score >= 4) {
+                levelTitle = 'Середній рівень';
+                levelColor = 'bg-amber-100 text-amber-900 border-amber-500';
+                wishText = `Непоганий початок, ${state.firstName}, але варто ще раз покроково переглянути схеми алгоритмів та параметри сортування в NumPy.`;
+            } else {
+                levelTitle = 'Початковий рівень';
+                levelColor = 'bg-rose-100 text-rose-900 border-rose-500';
+                wishText = `Не засмучуйся, ${state.firstName}! Сортування — важлива тема інформатики. Онови сторінку, пограйся з покроковими візуалізаторами та спробуй знову!`;
+            }
+
+            const recommendationHtml = mistakes.length > 0
+                ? `<div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5">
+                        <p class="text-lg sm:text-xl font-black text-amber-950 mb-2">
+                            <i class="fa-solid fa-compass mr-2 text-amber-600"></i>Рекомендуємо повторити такі підтеми:
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            ${[...new Set(mistakes)].map(m => `<span class="bg-white border border-amber-400 text-amber-950 font-bold text-base sm:text-lg px-3.5 py-1 rounded-xl">${escapeHtml(m)}</span>`).join('')}
+                        </div>
+                   </div>`
+                : `<div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-black text-emerald-900">
+                        <i class="fa-solid fa-crown text-amber-500 mr-2"></i>Жодної помилки! Усі 12 завдань виконано бездоганно!
+                   </div>`;
+
+            return `
+                <div class="slide-card rounded-3xl p-6 sm:p-9 space-y-6 border-emerald-400">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-5 bg-gradient-to-r from-orange-50 via-amber-50 to-emerald-50 border-2 border-orange-300 rounded-3xl p-6">
+                        <div class="space-y-2 text-center md:text-left">
+                            <span class="inline-block bg-orange-600 text-white font-black text-base px-4 py-1 rounded-full uppercase">Підсумок уроку • Тема 2</span>
+                            <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900">${escapeHtml(fullName)}</h2>
+                            <span class="inline-block border-2 font-black text-lg sm:text-xl px-4 py-1 rounded-xl ${levelColor}">${levelTitle}</span>
+                        </div>
+                        <div class="bg-white border-4 border-emerald-500 rounded-3xl px-8 py-4 text-center shadow-md shrink-0">
+                            <div class="text-base font-black text-slate-500 uppercase">Твій результат</div>
+                            <div class="text-5xl sm:text-6xl font-black text-emerald-700 leading-none mt-1">${score} <span class="text-3xl text-slate-400">/ 12</span></div>
+                            <div class="text-sm font-extrabold text-emerald-800 mt-1">балів</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-orange-600"></i>
+                            Про що ми сьогодні говорили:
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-base sm:text-lg font-bold">
+                            <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 space-y-1">
+                                <div class="text-xl font-black text-sky-900">Класичні алгоритми</div>
+                                <p class="text-slate-800">Bubble Sort, Selection Sort, Merge Sort (фон Нейман, 1945), Insertion Sort, Quick Sort та гібридний TimSort.</p>
+                            </div>
+                            <div class="bg-orange-50 border-2 border-orange-300 rounded-2xl p-4 space-y-1">
+                                <div class="text-xl font-black text-orange-900">Python та NumPy</div>
+                                <p class="text-slate-800"><code class="font-mono">sorted(..., reverse=True)</code>, <code class="font-mono">np.sort()</code> (новий масив), <code class="font-mono">arr.sort()</code> (на місці), <code class="font-mono">py -m pip install numpy</code>.</p>
+                            </div>
+                            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 space-y-1">
+                                <div class="text-xl font-black text-emerald-900">2D-масиви NumPy</div>
+                                <p class="text-slate-800">Параметр напрямку: <code class="font-mono">axis=0</code> — сортування за стовпцями, <code class="font-mono">axis=1</code> — за рядками.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 text-lg sm:text-2xl font-bold text-sky-950 leading-relaxed">
+                        <i class="fa-solid fa-sparkles text-amber-500 mr-2"></i>${escapeHtml(wishText)}
+                    </div>
+
+                    ${recommendationHtml}
+
+                    <div class="flex justify-center pt-2">
+                        <button onclick="window.location.reload()" class="btn-interactive bg-slate-900 hover:bg-slate-800 text-white font-black text-xl sm:text-2xl px-8 py-4 rounded-2xl shadow-lg flex items-center gap-3">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            Оновити сторінку та пройти спочатку
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           10. ЛОГІКА НАВІГАЦІЇ (ВИКЛЮЧНО ВПЕРЕД!)
+           ========================================================================= */
+        function handleNameInput() {
+            state.firstName = document.getElementById('inp-firstname').value.trim();
+            state.lastName = document.getElementById('inp-lastname').value.trim();
+            const errEl = document.getElementById('intro-error');
+            if (errEl && !errEl.classList.contains('hidden')) {
+                errEl.classList.add('hidden');
+                scheduleFit();
+            }
+            updateFooterControls();
+        }
+
+        function updateFooterControls() {
+            const slide = slides[state.currentSlide];
+            const nextBtn = document.getElementById('next-btn');
+            const nextLabel = document.getElementById('next-btn-label');
+            const hint = document.getElementById('footer-hint');
+            const footer = document.getElementById('lesson-footer');
+
+            if (slide.type === 'summary') {
+                footer.classList.add('hidden');
+                return;
+            }
+            footer.classList.remove('hidden');
+
+            if (slide.type === 'intro') {
+                nextLabel.textContent = 'Розпочати урок';
+                nextBtn.disabled = false;
+                hint.innerHTML = '';
+            } else if (slide.type === 'choice' || slide.type === 'python') {
+                const answered = Boolean(state.answeredSlides[state.currentSlide]);
+                nextBtn.disabled = !answered;
+                nextLabel.textContent = state.currentSlide === slides.length - 2 ? 'До підсумку' : 'Далі';
+                hint.innerHTML = answered
+                    ? `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Завдання зараховано. Натисни «Далі», щоб продовжити.</span>`
+                    : `<i class="fa-solid fa-hand text-amber-500"></i><span>Спочатку виконай завдання на цьому слайді (1 спроба).</span>`;
+            } else {
+                nextBtn.disabled = false;
+                nextLabel.textContent = 'Далі';
+                hint.innerHTML = '';
+            }
+        }
+
+        function goNextSlide() {
+            const slide = slides[state.currentSlide];
+
+            if (slide.type === 'intro') {
+                const fn = document.getElementById('inp-firstname').value.trim();
+                const ln = document.getElementById('inp-lastname').value.trim();
+                if (!fn || !ln) {
+                    document.getElementById('intro-error').classList.remove('hidden');
+                    scheduleFit();
+                    if (!fn) document.getElementById('inp-firstname').focus();
+                    else document.getElementById('inp-lastname').focus();
+                    return;
+                }
+                state.firstName = fn;
+                state.lastName = ln;
+            }
+
+            if ((slide.type === 'choice' || slide.type === 'python') && !state.answeredSlides[state.currentSlide]) {
+                return;
+            }
+
+            if (state.currentSlide < slides.length - 1) {
+                state.currentSlide += 1;
+                renderCurrentSlide();
+            }
+        }
+
+        /* =========================================================================
+           11. АВТОМАСШТАБ БЕЗ СКРОЛІНГУ, ПОВНИЙ ЕКРАН, БЕЗПЕЧНИЙ HTML
+           ========================================================================= */
+        let fitRafId = null;
+        let fitTimers = [];
+
+        function scheduleFit() {
+            fitSlideToViewport();
+            if (fitRafId) cancelAnimationFrame(fitRafId);
+            fitTimers.forEach(t => clearTimeout(t));
+            fitTimers = [];
+
+            fitRafId = requestAnimationFrame(() => {
+                fitSlideToViewport();
+                fitRafId = requestAnimationFrame(() => {
+                    fitSlideToViewport();
+                    fitRafId = null;
+                });
+            });
+
+            // Додаткові перерахунки після підвантаження динамічних стилів Tailwind CDN
+            fitTimers.push(setTimeout(() => fitSlideToViewport(), 80));
+            fitTimers.push(setTimeout(() => fitSlideToViewport(), 240));
+        }
+
+        function fitSlideToViewport() {
+            const viewport = document.getElementById('slide-viewport');
+            const container = document.getElementById('slide-container');
+            if (!viewport || !container) return;
+
+            const card = container.firstElementChild;
+            if (!card) return;
+
+            const vStyle = window.getComputedStyle(viewport);
+            const padY = parseFloat(vStyle.paddingTop) + parseFloat(vStyle.paddingBottom);
+            const padX = parseFloat(vStyle.paddingLeft) + parseFloat(vStyle.paddingRight);
+            const availH = Math.max(180, viewport.clientHeight - padY - 4);
+            const contentW = Math.max(240, viewport.clientWidth - padX);
+            const scrollBlocks = card.querySelectorAll('.overflow-x-auto');
+
+            viewport.style.overflowY = 'hidden';
+            viewport.classList.add('items-center');
+            viewport.classList.remove('items-start');
+
+            // Автоматичний бінарний пошук максимально великого шрифту під обсяг контенту слайда (як у файлі-зразку)
+            let low = 8.0;
+            let high = 44.0;
+            let best = low;
+
+            for (let i = 0; i < 16; i++) {
+                const mid = (low + high) / 2;
+                document.documentElement.style.fontSize = mid.toFixed(2) + 'px';
+
+                const cardH = Math.max(card.offsetHeight, card.scrollHeight + 6);
+                const fitsH = cardH <= availH;
+                const fitsW = (card.scrollWidth <= card.clientWidth + 1) && (card.offsetWidth <= contentW + 1);
+
+                let fitsInner = true;
+                if (mid > 12.5) {
+                    for (let j = 0; j < scrollBlocks.length; j++) {
+                        if (scrollBlocks[j].scrollWidth > scrollBlocks[j].clientWidth + 2) {
+                            fitsInner = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (fitsH && fitsW && fitsInner) {
+                    best = mid;
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+
+            document.documentElement.style.fontSize = best.toFixed(2) + 'px';
+
+            const finalH = Math.max(card.offsetHeight, card.scrollHeight + 6);
+            if (finalH > availH + 2) {
+                viewport.style.overflowY = 'auto';
+                viewport.classList.remove('items-center');
+                viewport.classList.add('items-start');
+            } else {
+                viewport.style.overflowY = 'hidden';
+                viewport.classList.add('items-center');
+                viewport.classList.remove('items-start');
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.addEventListener('resize', () => {
+            scheduleFit();
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            setTimeout(scheduleFit, 60);
+        });
+
+        window.onload = function () {
+            const viewport = document.getElementById('slide-viewport');
+            if (window.ResizeObserver && viewport) {
+                const ro = new ResizeObserver(() => fitSlideToViewport());
+                ro.observe(viewport);
+            }
+            renderCurrentSlide();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => scheduleFit());
+            }
+        };
+    </script>
+</body>
+</html>
